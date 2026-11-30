@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, effect, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -13,13 +13,18 @@ import { CreditManagementStore } from '../../../../credit-management/application
   imports: [CommonModule, FormsModule, MatFormFieldModule, MatSelectModule],
   templateUrl: './account-statements-list.component.html',
 })
-export class AccountStatementsListComponent implements OnInit {
+export class AccountStatementsListComponent {
   private auth = inject(AuthStore);
   protected billing = inject(BillingStore);
   protected credit = inject(CreditManagementStore);
   protected selected = signal<number | null>(null);
 
-  ngOnInit() { const s = this.auth.activeStoreId(); if (s) this.credit.loadProfilesByStore(s); }
+  constructor() {
+    effect(() => {
+      const s = this.auth.activeStoreId();
+      if (s) this.credit.loadProfilesByStore(s);
+    });
+  }
 
   onProfileChange(id: number) {
     this.selected.set(id);

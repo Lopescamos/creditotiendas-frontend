@@ -1,4 +1,4 @@
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
@@ -13,7 +13,7 @@ import { BillingStore } from '../../../application/billing.store';
   imports: [CommonModule, RouterLink, MatIconModule, MatButtonModule, MatCheckboxModule],
   templateUrl: './installments-due.component.html',
 })
-export class InstallmentsDueComponent implements OnInit {
+export class InstallmentsDueComponent {
   private auth = inject(AuthStore);
   protected billing = inject(BillingStore);
   protected selected = signal<Set<number>>(new Set());
@@ -31,7 +31,12 @@ export class InstallmentsDueComponent implements OnInit {
     return map;
   });
 
-  ngOnInit() { const s = this.auth.activeStoreId(); if (s) this.billing.loadDueByStore(s); }
+  constructor() {
+    effect(() => {
+      const s = this.auth.activeStoreId();
+      if (s) this.billing.loadDueByStore(s);
+    });
+  }
 
   toggle(id: number, checked: boolean) {
     this.selected.update((s) => {
