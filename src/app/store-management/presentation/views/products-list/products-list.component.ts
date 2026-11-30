@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, effect, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
@@ -13,12 +13,15 @@ import { StoreManagementStore } from '../../../application/store-management.stor
   imports: [CommonModule, RouterLink, MatIconModule, MatButtonModule, MatSlideToggleModule],
   templateUrl: './products-list.component.html',
 })
-export class ProductsListComponent implements OnInit {
+export class ProductsListComponent {
   private auth = inject(AuthStore);
   protected store = inject(StoreManagementStore);
-  ngOnInit() {
-    const s = this.auth.activeStoreId();
-    if (s) { this.store.loadProductsByStore(s); this.store.loadCatalogs(); }
+  constructor() {
+    this.store.loadCatalogs();
+    effect(() => {
+      const s = this.auth.activeStoreId();
+      if (s) this.store.loadProductsByStore(s);
+    });
   }
   toggle(id: number, active: boolean) { this.store.toggleProductStatus(id, active); }
 }
