@@ -13,7 +13,7 @@
     <mat-label>Filtrar por cliente</mat-label>
     <mat-select [ngModel]="selectedProfileId()" (ngModelChange)="onProfileChange($event)">
       @for (p of credit.profiles(); track p.id) {
-        <mat-option [value]="p.id">{{ p.clientFullName }} · {{ p.clientDocument }}</mat-option>
+        <mat-option [value]="p.id">{{ p.clientFullName }} · {{ p.clientEmail }}</mat-option>
       }
     </mat-select>
   </mat-form-field>

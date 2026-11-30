@@ -9,7 +9,7 @@ export class CreditProfile implements BaseEntity {
     public storeId: number,
     public clientUserId: number,
     public clientFullName: string,
-    public clientDocument: string,
+    public clientEmail: string,
     public currencyId: number,
     public creditLimit: number,
     public availableCredit: number,

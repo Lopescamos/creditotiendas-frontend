@@ -14,7 +14,7 @@ export class CreditProfileAssembler implements BaseAssembler<CreditProfile, Cred
   toEntityFromResource(r: CreditProfileResource): CreditProfile {
     return new CreditProfile(
       r.id, r.storeId ?? 0, r.userId ?? 0,
-      '', '', // el backend no expone nombre/documento del cliente en este recurso
+      r.clientFullName ?? '', r.clientEmail ?? '',
       r.currencyId ?? 1,
       r.creditLimit ?? 0, r.availableCredit ?? 0,
       r.interestRate ?? 0, toRateType(r.rateType),
