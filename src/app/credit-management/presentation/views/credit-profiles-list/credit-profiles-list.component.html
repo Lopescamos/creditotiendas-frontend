@@ -14,13 +14,13 @@
   @else {
     <table class="ct-table">
       <thead><tr>
-        <th>Cliente</th><th>Documento</th><th>Línea</th><th>Disponible</th><th>Uso</th><th>Tasa</th><th>Estado</th><th></th>
+        <th>Cliente</th><th>Email</th><th>Línea</th><th>Disponible</th><th>Uso</th><th>Tasa</th><th>Estado</th><th></th>
       </tr></thead>
       <tbody>
         @for (p of store.profiles(); track p.id) {
           <tr>
             <td>{{ p.clientFullName }}</td>
-            <td>{{ p.clientDocument }}</td>
+            <td>{{ p.clientEmail }}</td>
             <td>S/ {{ p.creditLimit | number:'1.2-2' }}</td>
             <td>S/ {{ p.availableCredit | number:'1.2-2' }}</td>
             <td>{{ usage(p) }}%</td>

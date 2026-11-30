@@ -14,7 +14,7 @@
     <mat-label>Perfil de crédito</mat-label>
     <mat-select formControlName="creditProfileId">
       @for (p of credit.profiles(); track p.id) {
-        <mat-option [value]="p.id">{{ p.clientFullName }} · {{ p.clientDocument }} · disponible S/ {{ p.availableCredit | number:'1.2-2' }}</mat-option>
+        <mat-option [value]="p.id">{{ p.clientFullName }} · {{ p.clientEmail }} · disponible S/ {{ p.availableCredit | number:'1.2-2' }}</mat-option>
       }
     </mat-select>
   </mat-form-field>

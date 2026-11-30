@@ -36,8 +36,6 @@ export class CreditProfileFormComponent implements OnInit {
 
   readonly form = this.fb.nonNullable.group({
     clientEmail: ['', [Validators.required, Validators.email]],
-    clientFullName: [''],
-    clientDocument: ['', Validators.pattern(/^\d{8,20}$/)],
     currencyId: [1, Validators.required],
     creditLimit: [0, [Validators.required, Validators.min(0.01)]],
     interestRate: [45, [Validators.required, Validators.min(0), Validators.max(999)]],
@@ -75,7 +73,7 @@ export class CreditProfileFormComponent implements OnInit {
     const available = existing?.availableCredit ?? v.creditLimit;
     const p = new CreditProfile(
       this.editingId ?? 0, storeId, existing?.clientUserId ?? 0,
-      v.clientFullName, v.clientDocument, v.currencyId,
+      existing?.clientFullName ?? '', existing?.clientEmail ?? v.clientEmail, v.currencyId,
       v.creditLimit, available,
       v.interestRate, v.interestRateType as InterestRateType,
       (v.capitalizationPeriod as CapitalizationPeriod | null) ?? null,
@@ -83,8 +81,8 @@ export class CreditProfileFormComponent implements OnInit {
       v.maxTermDays, v.cutoffDay, v.paymentDay,
       existing?.status ?? CreditProfileStatus.ACTIVE,
     );
-    if (this.editing) this.credit.updateProfile(p);
-    else this.credit.createProfile(storeId, v.clientEmail, p);
-    this.router.navigate(['/app/store/credit-profiles']);
+    const goToList = () => this.router.navigate(['/app/store/credit-profiles']);
+    if (this.editing) this.credit.updateProfile(p, goToList);
+    else this.credit.createProfile(storeId, v.clientEmail, p, goToList);
   }
 }

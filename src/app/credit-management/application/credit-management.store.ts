@@ -40,15 +40,17 @@ export class CreditManagementStore {
       error: (e: Error) => { this.errorSignal.set(e.message); this.loadingSignal.set(false); },
     });
   }
-  createProfile(storeId: number, clientEmail: string, p: CreditProfile) {
+  createProfile(storeId: number, clientEmail: string, p: CreditProfile, onSuccess?: () => void) {
+    this.errorSignal.set(null);
     this.profilesEp.create(storeId, clientEmail, p).subscribe({
-      next: (x) => this.profilesSignal.update((xs) => [...xs, x]),
+      next: (x) => { this.profilesSignal.update((xs) => [...xs, x]); onSuccess?.(); },
       error: (e: Error) => this.errorSignal.set(e.message),
     });
   }
-  updateProfile(p: CreditProfile) {
+  updateProfile(p: CreditProfile, onSuccess?: () => void) {
+    this.errorSignal.set(null);
     this.profilesEp.update(p.id, p).subscribe({
-      next: (x) => this.profilesSignal.update((xs) => xs.map((y) => y.id === x.id ? x : y)),
+      next: (x) => { this.profilesSignal.update((xs) => xs.map((y) => y.id === x.id ? x : y)); onSuccess?.(); },
       error: (e: Error) => this.errorSignal.set(e.message),
     });
   }
