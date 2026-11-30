@@ -8,18 +8,23 @@ import { environment } from '../../../environments/environment';
  * accion, cada uno acepta `?asOf=YYYY-MM-DD` opcional. El backend responde
  * 202 Accepted y lanza el job en background.
  */
+export interface OverdueSweepResult { asOf: string; installmentsMarkedOverdue: number; }
+export interface AccountStatementBatchResult {
+  asOf: string; eligibleProfiles: number; generated: number; skipped: number; failed: number;
+}
+
 export class BillingJobsApiEndpoint {
   private base = `${environment.apiBaseUrl}/api/v1/admin/billing/jobs`;
   constructor(private http: HttpClient) {}
 
-  runOverdueSweep(asOf?: string): Observable<void> {
+  runOverdueSweep(asOf?: string): Observable<OverdueSweepResult> {
     let params = new HttpParams();
     if (asOf) params = params.set('asOf', asOf);
-    return this.http.post<void>(`${this.base}/overdue-sweep`, null, { params });
+    return this.http.post<OverdueSweepResult>(`${this.base}/overdue-sweep`, null, { params });
   }
-  runAccountStatements(asOf?: string): Observable<void> {
+  runAccountStatements(asOf?: string): Observable<AccountStatementBatchResult> {
     let params = new HttpParams();
     if (asOf) params = params.set('asOf', asOf);
-    return this.http.post<void>(`${this.base}/account-statements`, null, { params });
+    return this.http.post<AccountStatementBatchResult>(`${this.base}/account-statements`, null, { params });
   }
 }

@@ -6,11 +6,11 @@ import { BillingStore } from './billing.store';
 import { InstallmentsApiEndpoint } from '../infrastructure/installments-api-endpoint';
 import { PaymentsApiEndpoint } from '../infrastructure/payments-api-endpoint';
 import { PaymentDue } from '../domain/model/payment-due.entity';
-import { Payment } from '../domain/model/payment.entity';
+import { Payment, PaymentMethod } from '../domain/model/payment.entity';
 import { environment } from '../../../environments/environment';
 
 const anHttp = {} as HttpClient;
-const aDue: PaymentDue = { capital: 100, interes: 10, mora: 5, total: 115 } as unknown as PaymentDue;
+const aDue: PaymentDue = { items: [], totalAmount: 115 };
 const aPayment = { id: 77 } as unknown as Payment;
 
 describe('BillingStore', () => {
@@ -47,7 +47,7 @@ describe('BillingStore', () => {
     store.loadPaymentDue(10, [1]);
     expect(store.due()).not.toBeNull();
 
-    store.registerPayment(10, [1]);
+    store.registerPayment(10, [1], '2026-04-15', PaymentMethod.CASH);
 
     expect(store.payments()).toEqual([aPayment]);
     expect(store.due()).toBeNull();
@@ -62,7 +62,7 @@ describe('BillingStore', () => {
 
     const store = TestBed.inject(BillingStore);
     store.loadPaymentDue(10, [1]);
-    store.registerPayment(10, [1]);
+    store.registerPayment(10, [1], '2026-04-15', PaymentMethod.CASH);
 
     expect(store.payments()).toEqual([]);
     expect(store.due()).toEqual(aDue);
@@ -71,7 +71,7 @@ describe('BillingStore', () => {
 });
 
 describe('PaymentsApiEndpoint - US-05: el cliente NUNCA envia monto', () => {
-  it('register() hace POST con body que solo contiene installmentIds', () => {
+  it('register() hace POST con installmentIds, fecha y metodo de pago, nunca con un monto', () => {
     let captured: HttpRequest<unknown> | null = null;
     const http: HttpClient = {
       post: (url: string, body: unknown) => {
@@ -81,12 +81,12 @@ describe('PaymentsApiEndpoint - US-05: el cliente NUNCA envia monto', () => {
     } as unknown as HttpClient;
     const ep = new PaymentsApiEndpoint(http);
 
-    ep.register(10, [1, 2, 3]).subscribe();
+    ep.register(10, [1, 2, 3], '2026-04-15', PaymentMethod.CASH).subscribe();
 
     const body = (captured as unknown as { body: Record<string, unknown> }).body;
     const url  = (captured as unknown as { url: string }).url;
     expect(url).toBe(`${environment.apiBaseUrl}/api/v1/credit-profiles/10/payments`);
-    expect(body).toEqual({ installmentIds: [1, 2, 3] });
+    expect(body).toEqual({ installmentIds: [1, 2, 3], paymentDate: '2026-04-15', paymentMethod: 'CASH', reference: undefined });
     expect(body).not.toHaveProperty('amount');
     expect(body).not.toHaveProperty('monto');
     expect(body).not.toHaveProperty('total');
@@ -106,7 +106,9 @@ describe('BillingStore - pendiente #4: triggers del scheduler', () => {
 
   it('runOverdueSweep() publica mensaje de exito y libera el lock de job', async () => {
     const { BillingJobsApiEndpoint } = await import('../infrastructure/billing-jobs-api-endpoint');
-    vi.spyOn(BillingJobsApiEndpoint.prototype, 'runOverdueSweep').mockReturnValue(of(void 0));
+    vi.spyOn(BillingJobsApiEndpoint.prototype, 'runOverdueSweep').mockReturnValue(
+      of({ asOf: '2026-11-23', installmentsMarkedOverdue: 3 }),
+    );
 
     const store = TestBed.inject(BillingStore);
     store.runOverdueSweep('2026-11-23');
@@ -130,7 +132,9 @@ describe('BillingStore - pendiente #4: triggers del scheduler', () => {
 
   it('runOverdueSweep() pasa asOf tal cual al endpoint; sin asOf, pasa undefined', async () => {
     const { BillingJobsApiEndpoint } = await import('../infrastructure/billing-jobs-api-endpoint');
-    const spy = vi.spyOn(BillingJobsApiEndpoint.prototype, 'runOverdueSweep').mockReturnValue(of(void 0));
+    const spy = vi.spyOn(BillingJobsApiEndpoint.prototype, 'runOverdueSweep').mockReturnValue(
+      of({ asOf: '2026-11-01', installmentsMarkedOverdue: 0 }),
+    );
     const store = TestBed.inject(BillingStore);
 
     store.runOverdueSweep('2026-11-01');

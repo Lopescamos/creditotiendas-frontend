@@ -1,8 +1,8 @@
 import { ScheduledInstallment } from './scheduled-installment.entity';
 export interface PaymentPlan {
-  installmentCount: number;
-  installmentAmount: number;
+  financedCapital: number;
+  fixedInstallment: number;
   totalInterest: number;
-  totalAmount: number;
-  schedule: ScheduledInstallment[];
+  totalToPay: number;
+  installments: ScheduledInstallment[];
 }

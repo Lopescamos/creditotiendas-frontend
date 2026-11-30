@@ -1,13 +1,17 @@
 import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { forkJoin, of } from 'rxjs';
+import { map, switchMap } from 'rxjs/operators';
 import { Installment } from '../domain/model/installment.entity';
 import { Payment } from '../domain/model/payment.entity';
+import { PaymentMethod } from '../domain/model/payment.entity';
 import { AccountStatement } from '../domain/model/account-statement.entity';
 import { PaymentDue } from '../domain/model/payment-due.entity';
 import { InstallmentsApiEndpoint } from '../infrastructure/installments-api-endpoint';
 import { PaymentsApiEndpoint } from '../infrastructure/payments-api-endpoint';
 import { AccountStatementsApiEndpoint } from '../infrastructure/account-statements-api-endpoint';
 import { BillingJobsApiEndpoint } from '../infrastructure/billing-jobs-api-endpoint';
+import { CreditSalesApiEndpoint } from '../../credit-management/infrastructure/credit-sales-api-endpoint';
 
 @Injectable({ providedIn: 'root' })
 export class BillingStore {
@@ -16,6 +20,7 @@ export class BillingStore {
   private paymentsEp = new PaymentsApiEndpoint(this.http);
   private statementsEp = new AccountStatementsApiEndpoint(this.http);
   private jobsEp = new BillingJobsApiEndpoint(this.http);
+  private salesEp = new CreditSalesApiEndpoint(this.http);
 
   private dueByStoreSignal = signal<Installment[]>([]);
   private saleInstallmentsSignal = signal<Installment[]>([]);
@@ -38,9 +43,28 @@ export class BillingStore {
   readonly jobRunning = this.jobRunningSignal.asReadonly();
   readonly jobMessage = this.jobMessageSignal.asReadonly();
 
+  /**
+   * El backend no devuelve creditProfileId en las cuotas (InstallmentResource no lo trae);
+   * se completa consultando cada venta a crédito distinta para poder agrupar por cliente.
+   */
   loadDueByStore(storeId: number) {
     this.loadingSignal.set(true);
-    this.installmentsEp.listDueByStore(storeId).subscribe({
+    this.installmentsEp.listDueByStore(storeId).pipe(
+      switchMap((items) => {
+        const saleIds = [...new Set(items.map((i) => i.creditSaleId))];
+        if (saleIds.length === 0) return of(items);
+        return forkJoin(saleIds.map((id) => this.salesEp.get(id))).pipe(
+          map((sales) => {
+            const profileBySale = new Map(sales.map((s) => [s.id, s.creditProfileId]));
+            return items.map((i) => new Installment(
+              i.id, i.creditSaleId, profileBySale.get(i.creditSaleId) ?? 0,
+              i.installmentNumber, i.dueDate, i.capital, i.interest, i.installmentAmount,
+              i.remainingBalance, i.status, i.paidAt,
+            ));
+          }),
+        );
+      }),
+    ).subscribe({
       next: (i) => { this.dueByStoreSignal.set(i); this.loadingSignal.set(false); },
       error: (e: Error) => { this.errorSignal.set(e.message); this.loadingSignal.set(false); },
     });
@@ -58,9 +82,10 @@ export class BillingStore {
       error: (e: Error) => this.errorSignal.set(e.message),
     });
   }
-  registerPayment(creditProfileId: number, installmentIds: number[]) {
+  registerPayment(creditProfileId: number, installmentIds: number[], paymentDate: string,
+                   paymentMethod: PaymentMethod, reference?: string) {
     this.loadingSignal.set(true);
-    this.paymentsEp.register(creditProfileId, installmentIds).subscribe({
+    this.paymentsEp.register(creditProfileId, installmentIds, paymentDate, paymentMethod, reference).subscribe({
       next: (p) => { this.paymentsSignal.update((xs) => [...xs, p]); this.loadingSignal.set(false); this.dueSignal.set(null); },
       error: (e: Error) => { this.errorSignal.set(e.message); this.loadingSignal.set(false); },
     });
@@ -79,7 +104,7 @@ export class BillingStore {
     this.jobRunningSignal.set('overdue-sweep');
     this.jobMessageSignal.set(null);
     this.jobsEp.runOverdueSweep(asOf).subscribe({
-      next: () => { this.jobRunningSignal.set(null); this.jobMessageSignal.set('Barrido de vencimientos encolado.'); },
+      next: (r) => { this.jobRunningSignal.set(null); this.jobMessageSignal.set(`Barrido completado: ${r.installmentsMarkedOverdue} cuota(s) marcada(s) como vencidas.`); },
       error: (e: Error) => { this.jobRunningSignal.set(null); this.errorSignal.set(e.message); },
     });
   }
@@ -87,7 +112,7 @@ export class BillingStore {
     this.jobRunningSignal.set('account-statements');
     this.jobMessageSignal.set(null);
     this.jobsEp.runAccountStatements(asOf).subscribe({
-      next: () => { this.jobRunningSignal.set(null); this.jobMessageSignal.set('Generacion de estados de cuenta encolada.'); },
+      next: (r) => { this.jobRunningSignal.set(null); this.jobMessageSignal.set(`Generación completada: ${r.generated} estado(s) generado(s), ${r.skipped} omitido(s), ${r.failed} fallido(s).`); },
       error: (e: Error) => { this.jobRunningSignal.set(null); this.errorSignal.set(e.message); },
     });
   }

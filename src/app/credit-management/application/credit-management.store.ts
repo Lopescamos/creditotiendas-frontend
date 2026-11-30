@@ -40,8 +40,8 @@ export class CreditManagementStore {
       error: (e: Error) => { this.errorSignal.set(e.message); this.loadingSignal.set(false); },
     });
   }
-  createProfile(storeId: number, p: CreditProfile) {
-    this.profilesEp.create(storeId, p).subscribe({
+  createProfile(storeId: number, clientEmail: string, p: CreditProfile) {
+    this.profilesEp.create(storeId, clientEmail, p).subscribe({
       next: (x) => this.profilesSignal.update((xs) => [...xs, x]),
       error: (e: Error) => this.errorSignal.set(e.message),
     });
