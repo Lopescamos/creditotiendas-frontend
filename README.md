@@ -69,8 +69,20 @@ npm install
 npm start               # http://localhost:4200
 ```
 
-Backend esperado en `http://localhost:8080`. Cambiar en `src/environments/environment.ts` si está en otro host.
-CORS en el backend debe permitir `http://localhost:4200` (perfil `dev` ya lo trae por defecto).
+En local se usa `src/environments/environment.development.ts`, que apunta a
+`http://localhost:8080` (reemplazo automático de Angular por configuración
+`development`, sin tocar nada a mano). CORS en el backend debe permitir
+`http://localhost:4200` (perfil `dev` ya lo trae por defecto).
+
+## Despliegue
+
+- **Backend**: desplegado en Render — `https://credito-tiendas.onrender.com`.
+- **Frontend**: pensado para Vercel. `src/environments/environment.ts`
+  (configuración `production`) ya apunta a esa URL de Render, y
+  `vercel.json` trae el rewrite SPA (`/* → /index.html`) para que las rutas
+  internas no den 404 al recargar.
+- El backend en Render debe permitir como origin el dominio de Vercel una
+  vez asignado (CORS + header `Authorization`).
 
 ## Decisiones
 
@@ -79,9 +91,15 @@ CORS en el backend debe permitir `http://localhost:4200` (perfil `dev` ya lo tra
 - Cada STORE_ADMIN opera sobre su primera `storeId`; si en el futuro un admin administra varias, se agrega un selector en el topbar.
 - La vista de Clientes crea el perfil de crédito (US-04), **no** crea el usuario cliente — eso se hace desde Usuarios (US-14) con `POST /api/v1/users`, rol `CLIENT`, y luego el Store Admin abre el perfil para ese `clientUserId` en su tienda.
 
-## Lo que falta / próximos pasos
+## Estado del proyecto
 
-- Selector de tienda en el topbar para `STORE_ADMIN` vinculados a múltiples tiendas (hoy toma la primera).
-- Vista de detalle de una venta con cronograma real (`/credit-sales/{id}/payment-plan`).
-- Integración con Cloudinary al subir imagen (hoy solo envía multipart al endpoint `POST /products/{id}/image`).
-- Pantalla de disparo manual de jobs Billing para SYSTEM_ADMIN (`/admin/billing/jobs/overdue-sweep` y `/account-statements`).
+Los 6 bounded contexts (`shared`, `iam`, `store-management`,
+`credit-management`, `billing`, `audit`) están implementados de punta a
+punta, con cobertura de pruebas sobre sus *stores* y endpoints críticos.
+El backlog de la primera iteración (#1–#5, ver `state/pendientes.md`) está
+cerrado: selector multi-tienda, detalle de venta con cronograma real,
+progreso/error en subida de imagen a Cloudinary, triggers manuales de
+`BillingScheduler` y ampliación de cobertura de tests.
+
+Detalle por contexto en `state/estado-frontend-<bc>.md`; backlog y nuevos
+pendientes en `state/pendientes.md`.
