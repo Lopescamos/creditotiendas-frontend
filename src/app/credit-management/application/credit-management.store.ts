@@ -96,6 +96,17 @@ export class CreditManagementStore {
   }
   clearSelectedSale() { this.selectedSaleSignal.set(null); this.selectedSalePlanSignal.set(null); }
 
+  /** Limpia los datos de la sesion anterior para que no se filtren entre tiendas/usuarios. */
+  reset() {
+    this.profilesSignal.set([]);
+    this.salesSignal.set([]);
+    this.requestsSignal.set([]);
+    this.simulationSignal.set(null);
+    this.selectedSaleSignal.set(null);
+    this.selectedSalePlanSignal.set(null);
+    this.errorSignal.set(null);
+  }
+
   loadRequestsByStore(storeId: number, status?: string) {
     this.loadingSignal.set(true);
     this.requestsEp.listByStore(storeId, status).subscribe({

@@ -117,4 +117,14 @@ export class BillingStore {
     });
   }
   clearJobMessage() { this.jobMessageSignal.set(null); }
+
+  /** Limpia los datos de la sesion anterior para que no se filtren entre tiendas/usuarios. */
+  reset() {
+    this.dueByStoreSignal.set([]);
+    this.saleInstallmentsSignal.set([]);
+    this.paymentsSignal.set([]);
+    this.statementsSignal.set([]);
+    this.dueSignal.set(null);
+    this.errorSignal.set(null);
+  }
 }

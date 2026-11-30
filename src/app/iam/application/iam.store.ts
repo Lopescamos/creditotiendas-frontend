@@ -53,4 +53,10 @@ export class IamStore {
       error: (e: Error) => this.errorSignal.set(e.message),
     });
   }
+
+  /** Limpia la lista de usuarios de la sesion anterior para que no se filtre entre usuarios. */
+  reset() {
+    this.usersSignal.set([]);
+    this.errorSignal.set(null);
+  }
 }

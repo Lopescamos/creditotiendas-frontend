@@ -4,11 +4,27 @@ import { AuthenticationApi } from '../infrastructure/authentication-api';
 import { AuthenticatedUser } from '../domain/model/authenticated-user.entity';
 import { ACTIVE_STORE_KEY, AUTH_TOKEN_KEY, AUTH_USER_KEY } from '../infrastructure/auth-storage';
 import { UserRole } from '../../shared/domain/model/user-role.enum';
+import { IamStore } from './iam.store';
+import { CreditManagementStore } from '../../credit-management/application/credit-management.store';
+import { BillingStore } from '../../billing/application/billing.store';
+import { StoreManagementStore } from '../../store-management/application/store-management.store';
 
 @Injectable({ providedIn: 'root' })
 export class AuthStore {
   private api = inject(AuthenticationApi);
   private router = inject(Router);
+  private iamStore = inject(IamStore);
+  private creditStore = inject(CreditManagementStore);
+  private billingStore = inject(BillingStore);
+  private storeMgmtStore = inject(StoreManagementStore);
+
+  /** Limpia los stores de dominio para que ningun dato de la sesion anterior se filtre a la nueva. */
+  private resetDomainStores(): void {
+    this.iamStore.reset();
+    this.creditStore.reset();
+    this.billingStore.reset();
+    this.storeMgmtStore.reset();
+  }
 
   private userSignal = signal<AuthenticatedUser | null>(this.hydrate());
   private loadingSignal = signal(false);
@@ -32,6 +48,7 @@ export class AuthStore {
     this.errorSignal.set(null);
     this.api.signIn(email, password).subscribe({
       next: (u) => {
+        this.resetDomainStores();
         this.userSignal.set(u);
         localStorage.setItem(AUTH_TOKEN_KEY, u.token);
         localStorage.setItem(AUTH_USER_KEY, JSON.stringify(u));
@@ -50,6 +67,7 @@ export class AuthStore {
     localStorage.removeItem(ACTIVE_STORE_KEY);
     this.userSignal.set(null);
     this.activeStoreIdSignal.set(null);
+    this.resetDomainStores();
     this.router.navigate(['/login']);
   }
 
