@@ -25,8 +25,9 @@ export class UserFormComponent implements OnInit {
   protected storeMgmt = inject(StoreManagementStore);
 
   readonly roleOptions = [
-    { v: UserRole.StoreAdmin, l: 'Admin de tienda' },
-    { v: UserRole.Client,     l: 'Cliente' },
+    { v: UserRole.SystemAdmin, l: 'Admin del sistema' },
+    { v: UserRole.StoreAdmin,  l: 'Admin de tienda' },
+    { v: UserRole.Client,      l: 'Cliente' },
   ];
 
   readonly form = this.fb.nonNullable.group({
@@ -46,11 +47,13 @@ export class UserFormComponent implements OnInit {
     if (this.form.invalid) return;
     const v = this.form.getRawValue();
     const storeIds = this.isStoreAdmin() && v.storeId ? [v.storeId] : [];
-    this.iam.create({
-      email: v.email, password: v.password,
-      firstName: v.firstName, lastName: v.lastName,
-      role: v.role, storeIds,
-    });
-    this.router.navigate(['/app/system/users']);
+    this.iam.create(
+      {
+        email: v.email, password: v.password,
+        firstName: v.firstName, lastName: v.lastName,
+        role: v.role, storeIds,
+      },
+      () => this.router.navigate(['/app/system/users']),
+    );
   }
 }

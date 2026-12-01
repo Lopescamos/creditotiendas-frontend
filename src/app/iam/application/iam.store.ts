@@ -34,11 +34,24 @@ export class IamStore {
       error: (e: Error) => this.errorSignal.set(e.message),
     });
   }
-  create(data: { email:string; password:string; firstName:string; lastName:string; role:string; storeIds?:number[]; }) {
+  create(
+    data: { email:string; password:string; firstName:string; lastName:string; role:string; storeIds?:number[]; },
+    onSuccess?: (u: User) => void,
+    onError?: (message: string) => void,
+  ) {
     this.loadingSignal.set(true);
+    this.errorSignal.set(null);
     this.usersEp.createWithPassword(data).subscribe({
-      next: (u) => { this.usersSignal.update((xs) => [...xs, u]); this.loadingSignal.set(false); },
-      error: (e: Error) => { this.errorSignal.set(e.message); this.loadingSignal.set(false); },
+      next: (u) => {
+        this.usersSignal.update((xs) => [...xs, u]);
+        this.loadingSignal.set(false);
+        onSuccess?.(u);
+      },
+      error: (e: Error) => {
+        this.errorSignal.set(e.message);
+        this.loadingSignal.set(false);
+        onError?.(e.message);
+      },
     });
   }
   toggleStatus(id: number, active: boolean) {
