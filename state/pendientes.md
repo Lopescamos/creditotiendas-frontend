@@ -12,6 +12,60 @@ pasa por los 5 agentes en orden y deja tu resumen en
 > sección `## Completado` para no perder trazabilidad. Si surgen
 > nuevos pendientes, van arriba de esta nota.
 
+6. **Gestión completa de usuario existente (`iam`)** — resuelto en
+   parte, queda un ítem real pendiente de backend.
+   - ✅ **Editar nombre/apellido** — `PUT /api/v1/users/{id}`.
+     `UsersApiEndpoint.updateName()` +
+     `IamStore.updateName()` + edición inline en `users-list`.
+   - ✅ **Asignar/quitar tienda a un admin ya creado** —
+     `POST/DELETE /api/v1/users/{id}/stores`. `IamStore.unassignStore()`
+     agregado (ya existía `assignStore`); `users-list` ahora tiene
+     selector "Agregar tienda" y chip con botón "quitar" por tienda
+     asignada.
+   - ✅ **Ver a qué tienda(s) pertenece un admin o cliente** —
+     `users-list` ya no resuelve nada contra `StoreManagementStore`;
+     `GET /users` devuelve `stores: [{ id, tradeName }]` por usuario y
+     la tabla lo muestra directo (solo el nombre, sin el id), también
+     para `CLIENT` (antes solo se veía para `STORE_ADMIN`).
+   - **Eliminar usuario (hard-delete)** — `DELETE /api/v1/users/{id}`
+     **no existe todavía en el backend** (confirmado). Sigue pendiente
+     de punta a punta: backend primero, luego frontend
+     (`UsersApiEndpoint.delete()`, método en `IamStore`, botón de
+     eliminar en `users-list` con confirmación).
+
+7. **Credit profiles — faltaba el toggle activar/desactivar** —
+   resuelto. `credit-management.store.ts` ya tenía el endpoint
+   `updateStatus` sin usar; se agregó `toggleProfileStatus()` y el
+   `mat-slide-toggle` en `credit-profiles-list` (antes el estado solo
+   se mostraba como badge de solo lectura).
+
+8. **Pantalla "Pagos" no mostraba el historial real** — resuelto.
+   `BillingStore` nunca llamaba a `GET /credit-profiles/{id}/payments`
+   (la ruta `/app/store/payments` solo mostraba cuotas por vencer/
+   vencidas vía `loadDueByStore`, nunca pagos ya registrados). Se
+   agregó `BillingStore.loadPayments()` y una vista nueva
+   `payment-history` en `/app/store/credit-profiles/:id/payments`,
+   enlazada desde `credit-profiles-list`.
+
+> `stores` y `products` ya tenían editar + activar/desactivar
+> conectados de punta a punta (verificado); no requirieron cambios.
+
+9. **Topbar de `STORE_ADMIN` mostraba `Tienda #{{id}}` en vez del nombre**
+   — resuelto, de punta a punta (backend + frontend).
+   - Backend: `sign-in` y `GET /users/*` devuelven
+     `stores: [{ id, tradeName }]` en vez de `storeIds: number[]`
+     (breaking change, commit `feat(iam): expone el nombre de tienda
+     en sign-in y /users/me`, mergeado a `develop`).
+   - Frontend: `AuthenticatedUser`, `User`, `auth.store.ts` y los
+     endpoints/assemblers de `iam` migrados al nuevo shape (nuevo tipo
+     `UserStoreRef` en `iam/domain/model/user-store-ref.ts`). El
+     topbar (`app-shell`) pinta el nombre de la tienda activa; si el
+     `STORE_ADMIN` tiene una sola tienda, se muestra su nombre en vez
+     de ocultar el selector. En toda la interfaz (topbar, `users-list`)
+     se decidió mostrar **solo el nombre, sin el id entre paréntesis**
+     — el id numérico solo viaja en el `value` del select y en los
+     bodies de `assignStore`/`unassignStore`, nunca visible en pantalla.
+
 ## Completado
 
 Los 6 bounded contexts (`shared`, `iam`, `store-management`,

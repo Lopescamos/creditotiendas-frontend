@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, catchError, map, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { AuthenticatedUser } from '../domain/model/authenticated-user.entity';
+import { UserStoreRef } from '../domain/model/user-store-ref';
 
 interface SignInRequest { email: string; password: string; }
 interface SignInResponse {
@@ -13,7 +14,7 @@ interface SignInResponse {
   lastName?: string;
   role: string;
   token: string;
-  storeIds?: number[];
+  stores?: UserStoreRef[];
 }
 
 @Injectable({ providedIn: 'root' })
@@ -26,7 +27,7 @@ export class AuthenticationApi {
       map((r) => new AuthenticatedUser(
         r.id, r.email,
         (r.fullName ?? `${r.firstName ?? ''} ${r.lastName ?? ''}`.trim()) || r.email,
-        r.role, r.token, r.storeIds ?? [],
+        r.role, r.token, r.stores ?? [],
       )),
       catchError((e) => throwError(() => new Error(e?.error?.message ?? 'Credenciales inválidas'))),
     );

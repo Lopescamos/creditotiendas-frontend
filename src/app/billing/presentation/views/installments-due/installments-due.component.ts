@@ -6,6 +6,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { AuthStore } from '../../../../iam/application/auth.store';
 import { BillingStore } from '../../../application/billing.store';
+import { CreditManagementStore } from '../../../../credit-management/application/credit-management.store';
 
 @Component({
   selector: 'app-installments-due',
@@ -16,6 +17,7 @@ import { BillingStore } from '../../../application/billing.store';
 export class InstallmentsDueComponent {
   private auth = inject(AuthStore);
   protected billing = inject(BillingStore);
+  protected credit = inject(CreditManagementStore);
   protected selected = signal<Set<number>>(new Set());
 
   readonly selectedByProfile = computed(() => {
@@ -34,8 +36,16 @@ export class InstallmentsDueComponent {
   constructor() {
     effect(() => {
       const s = this.auth.activeStoreId();
-      if (s) this.billing.loadDueByStore(s);
+      if (s) {
+        this.billing.loadDueByStore(s);
+        this.credit.loadProfilesByStore(s);
+      }
     });
+  }
+
+  clientLabel(creditProfileId: number): string {
+    const p = this.credit.profiles().find((x) => x.id === creditProfileId);
+    return p ? `${p.clientFullName} · ${p.clientEmail}` : `Perfil #${creditProfileId}`;
   }
 
   toggle(id: number, checked: boolean) {

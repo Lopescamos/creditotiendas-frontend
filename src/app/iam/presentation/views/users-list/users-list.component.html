@@ -17,10 +17,67 @@
       <tbody>
         @for (u of store.users(); track u.id) {
           <tr>
-            <td>{{ u.fullName }}</td>
+            <td>
+              @if (editingId() === u.id) {
+                <div style="display:flex; gap:.5rem; align-items:center;">
+                  <mat-form-field appearance="outline" style="width:120px;">
+                    <input matInput [(ngModel)]="editFirstName" placeholder="Nombre">
+                  </mat-form-field>
+                  <mat-form-field appearance="outline" style="width:120px;">
+                    <input matInput [(ngModel)]="editLastName" placeholder="Apellido">
+                  </mat-form-field>
+                  <button mat-icon-button (click)="saveEdit(u.id)" title="Guardar">
+                    <mat-icon fontSet="material-symbols-outlined">check</mat-icon>
+                  </button>
+                  <button mat-icon-button (click)="cancelEdit()" title="Cancelar">
+                    <mat-icon fontSet="material-symbols-outlined">close</mat-icon>
+                  </button>
+                </div>
+              } @else {
+                {{ u.fullName }}
+                <button mat-icon-button (click)="startEdit(u.id, u.firstName, u.lastName)" title="Editar nombre">
+                  <mat-icon fontSet="material-symbols-outlined">edit</mat-icon>
+                </button>
+              }
+            </td>
             <td>{{ u.email }}</td>
             <td>{{ roleLabel(u.role) }}</td>
-            <td>{{ u.storeIds.length > 0 ? u.storeIds.join(', ') : '—' }}</td>
+            <td>
+              @if (!isStoreAdmin(u.role)) {
+                <div style="display:flex; flex-wrap:wrap; gap:.35rem;">
+                  @for (s of u.stores; track s.id) {
+                    <span class="ct-badge ct-badge--neutral">{{ s.tradeName }}</span>
+                  }
+                  @if (u.stores.length === 0) { <span class="ct-page-subtitle">Sin tiendas</span> }
+                </div>
+              }
+              @else {
+                <div style="display:flex; flex-wrap:wrap; gap:.35rem; margin-bottom:.35rem;">
+                  @for (s of u.stores; track s.id) {
+                    <span class="ct-badge ct-badge--neutral" style="display:inline-flex; align-items:center; gap:.25rem;">
+                      {{ s.tradeName }}
+                      <button mat-icon-button style="width:20px; height:20px; line-height:20px;"
+                              (click)="unassignStore(u.id, s.id)" title="Quitar tienda">
+                        <mat-icon fontSet="material-symbols-outlined" style="font-size:16px;">close</mat-icon>
+                      </button>
+                    </span>
+                  }
+                  @if (u.stores.length === 0) { <span class="ct-page-subtitle">Sin tiendas</span> }
+                </div>
+                <div style="display:flex; gap:.35rem; align-items:center;">
+                  <mat-form-field appearance="outline" style="width:160px;">
+                    <mat-select [(ngModel)]="storeToAssign[u.id]" placeholder="Agregar tienda">
+                      @for (s of assignableStores(u.stores); track s.id) {
+                        <mat-option [value]="s.id">{{ s.nombreComercial }}</mat-option>
+                      }
+                    </mat-select>
+                  </mat-form-field>
+                  <button mat-icon-button (click)="assignStore(u.id)" title="Asignar tienda">
+                    <mat-icon fontSet="material-symbols-outlined">add_circle</mat-icon>
+                  </button>
+                </div>
+              }
+            </td>
             <td><mat-slide-toggle [checked]="u.active" (change)="toggle(u.id, $event.checked)"></mat-slide-toggle></td>
           </tr>
         }

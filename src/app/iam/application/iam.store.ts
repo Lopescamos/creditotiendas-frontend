@@ -34,11 +34,24 @@ export class IamStore {
       error: (e: Error) => this.errorSignal.set(e.message),
     });
   }
-  create(data: { email:string; password:string; firstName:string; lastName:string; role:string; storeIds?:number[]; }) {
+  create(
+    data: { email:string; password:string; firstName:string; lastName:string; role:string; storeIds?:number[]; },
+    onSuccess?: (u: User) => void,
+    onError?: (message: string) => void,
+  ) {
     this.loadingSignal.set(true);
+    this.errorSignal.set(null);
     this.usersEp.createWithPassword(data).subscribe({
-      next: (u) => { this.usersSignal.update((xs) => [...xs, u]); this.loadingSignal.set(false); },
-      error: (e: Error) => { this.errorSignal.set(e.message); this.loadingSignal.set(false); },
+      next: (u) => {
+        this.usersSignal.update((xs) => [...xs, u]);
+        this.loadingSignal.set(false);
+        onSuccess?.(u);
+      },
+      error: (e: Error) => {
+        this.errorSignal.set(e.message);
+        this.loadingSignal.set(false);
+        onError?.(e.message);
+      },
     });
   }
   toggleStatus(id: number, active: boolean) {
@@ -49,6 +62,20 @@ export class IamStore {
   }
   assignStore(userId: number, storeId: number) {
     this.usersEp.assignStore(userId, storeId).subscribe({
+      next: (u) => this.usersSignal.update((xs) => xs.map((x) => x.id === u.id ? u : x)),
+      error: (e: Error) => this.errorSignal.set(e.message),
+    });
+  }
+  unassignStore(userId: number, storeId: number) {
+    this.usersEp.unassignStore(userId, storeId).subscribe({
+      next: () => this.usersSignal.update((xs) => xs.map((x) =>
+        x.id === userId ? new User(x.id, x.email, x.firstName, x.lastName, x.role, x.active,
+          x.stores.filter((s) => s.id !== storeId)) : x)),
+      error: (e: Error) => this.errorSignal.set(e.message),
+    });
+  }
+  updateName(id: number, firstName: string, lastName: string) {
+    this.usersEp.updateName(id, firstName, lastName).subscribe({
       next: (u) => this.usersSignal.update((xs) => xs.map((x) => x.id === u.id ? u : x)),
       error: (e: Error) => this.errorSignal.set(e.message),
     });

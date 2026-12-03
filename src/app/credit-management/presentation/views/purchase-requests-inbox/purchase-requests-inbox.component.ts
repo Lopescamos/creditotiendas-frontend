@@ -24,10 +24,17 @@ export class PurchaseRequestsInboxComponent {
     effect(() => {
       const storeId = this.auth.activeStoreId();
       const status = this.statusFilter();
-      if (storeId) this.credit.loadRequestsByStore(storeId, status || undefined);
+      if (storeId) {
+        this.credit.loadRequestsByStore(storeId, status || undefined);
+        this.credit.loadProfilesByStore(storeId);
+      }
     });
   }
   onFilterChange(s: string) { this.statusFilter.set(s); }
+  clientLabel(creditProfileId: number): string {
+    const p = this.credit.profiles().find((x) => x.id === creditProfileId);
+    return p ? `${p.clientFullName} · ${p.clientEmail}` : `Perfil #${creditProfileId}`;
+  }
   approve(id: number) {
     if (confirm('Al aprobar se generará automáticamente la venta a crédito con las condiciones vigentes del perfil. ¿Continuar?')) {
       this.credit.approveRequest(id);

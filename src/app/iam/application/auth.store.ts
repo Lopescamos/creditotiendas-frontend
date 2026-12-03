@@ -30,7 +30,7 @@ export class AuthStore {
   private loadingSignal = signal(false);
   private errorSignal = signal<string | null>(null);
   // Pendiente #1 — selector multi-tienda: la tienda activa es independiente
-  // del orden en que viene storeIds[]; se persiste para sobrevivir recargas.
+  // del orden en que viene stores[]; se persiste para sobrevivir recargas.
   private activeStoreIdSignal = signal<number | null>(this.hydrateActiveStore(this.userSignal()));
 
   readonly user = this.userSignal.asReadonly();
@@ -40,8 +40,11 @@ export class AuthStore {
   readonly isSystemAdmin = computed(() => this.userSignal()?.role === UserRole.SystemAdmin);
   readonly isStoreAdmin = computed(() => this.userSignal()?.role === UserRole.StoreAdmin);
   readonly activeStoreId = this.activeStoreIdSignal.asReadonly();
-  readonly availableStoreIds = computed(() => this.userSignal()?.storeIds ?? []);
+  readonly availableStores = computed(() => this.userSignal()?.stores ?? []);
+  readonly availableStoreIds = computed(() => this.availableStores().map((s) => s.id));
   readonly hasMultipleStores = computed(() => this.availableStoreIds().length > 1);
+  readonly activeStore = computed(() =>
+    this.availableStores().find((s) => s.id === this.activeStoreIdSignal()) ?? null);
 
   signIn(email: string, password: string): void {
     this.loadingSignal.set(true);
@@ -52,8 +55,8 @@ export class AuthStore {
         this.userSignal.set(u);
         localStorage.setItem(AUTH_TOKEN_KEY, u.token);
         localStorage.setItem(AUTH_USER_KEY, JSON.stringify(u));
-        this.activeStoreIdSignal.set(u.storeIds[0] ?? null);
-        if (u.storeIds[0] != null) localStorage.setItem(ACTIVE_STORE_KEY, String(u.storeIds[0]));
+        this.activeStoreIdSignal.set(u.stores[0]?.id ?? null);
+        if (u.stores[0] != null) localStorage.setItem(ACTIVE_STORE_KEY, String(u.stores[0].id));
         this.loadingSignal.set(false);
         this.router.navigate([this.landingFor(u.role)]);
       },
@@ -90,17 +93,17 @@ export class AuthStore {
     if (!raw) return null;
     try {
       const p = JSON.parse(raw);
-      return new AuthenticatedUser(p.id, p.email, p.fullName, p.role, p.token, p.storeIds ?? []);
+      return new AuthenticatedUser(p.id, p.email, p.fullName, p.role, p.token, p.stores ?? []);
     } catch { return null; }
   }
 
   private hydrateActiveStore(user: AuthenticatedUser | null): number | null {
     if (!user) return null;
-    if (typeof window === 'undefined') return user.storeIds[0] ?? null;
+    if (typeof window === 'undefined') return user.stores[0]?.id ?? null;
     const saved = localStorage.getItem(ACTIVE_STORE_KEY);
     const n = saved != null ? Number(saved) : NaN;
     // Si el guardado ya no esta entre las tiendas vinculadas, cae al primero.
-    if (!Number.isNaN(n) && user.storeIds.includes(n)) return n;
-    return user.storeIds[0] ?? null;
+    if (!Number.isNaN(n) && user.stores.some((s) => s.id === n)) return n;
+    return user.stores[0]?.id ?? null;
   }
 }
