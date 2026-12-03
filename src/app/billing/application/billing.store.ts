@@ -82,6 +82,13 @@ export class BillingStore {
       error: (e: Error) => this.errorSignal.set(e.message),
     });
   }
+  loadPayments(creditProfileId: number) {
+    this.loadingSignal.set(true);
+    this.paymentsEp.listByProfile(creditProfileId).subscribe({
+      next: (p) => { this.paymentsSignal.set(p); this.loadingSignal.set(false); },
+      error: (e: Error) => { this.errorSignal.set(e.message); this.loadingSignal.set(false); },
+    });
+  }
   registerPayment(creditProfileId: number, installmentIds: number[], paymentDate: string,
                    paymentMethod: PaymentMethod, reference?: string) {
     this.loadingSignal.set(true);
