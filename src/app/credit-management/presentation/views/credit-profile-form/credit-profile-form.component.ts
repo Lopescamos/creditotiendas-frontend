@@ -35,9 +35,7 @@ export class CreditProfileFormComponent implements OnInit {
   readonly statuses = Object.values(CreditProfileStatus);
 
   readonly form = this.fb.nonNullable.group({
-    clientUserId: [0, [Validators.required, Validators.min(1)]],
-    clientFullName: ['', Validators.required],
-    clientDocument: ['', [Validators.required, Validators.pattern(/^\d{8,20}$/)]],
+    clientEmail: ['', [Validators.required, Validators.email]],
     currencyId: [1, Validators.required],
     creditLimit: [0, [Validators.required, Validators.min(0.01)]],
     interestRate: [45, [Validators.required, Validators.min(0), Validators.max(999)]],
@@ -59,6 +57,8 @@ export class CreditProfileFormComponent implements OnInit {
       this.editingId = Number(id);
       const storeId = this.auth.activeStoreId();
       if (storeId && this.credit.profiles().length === 0) this.credit.loadProfilesByStore(storeId);
+      this.form.controls.clientEmail.clearValidators();
+      this.form.controls.clientEmail.updateValueAndValidity();
       const p = this.credit.profiles().find((x) => x.id === this.editingId);
       if (p) this.form.patchValue(p);
     }
@@ -69,19 +69,20 @@ export class CreditProfileFormComponent implements OnInit {
     const storeId = this.auth.activeStoreId();
     if (!storeId) return;
     const v = this.form.getRawValue();
-    const available = this.editing ? (this.credit.profiles().find((x) => x.id === this.editingId)?.availableCredit ?? v.creditLimit) : v.creditLimit;
+    const existing = this.editing ? this.credit.profiles().find((x) => x.id === this.editingId) : null;
+    const available = existing?.availableCredit ?? v.creditLimit;
     const p = new CreditProfile(
-      this.editingId ?? 0, storeId, v.clientUserId,
-      v.clientFullName, v.clientDocument, v.currencyId,
+      this.editingId ?? 0, storeId, existing?.clientUserId ?? 0,
+      existing?.clientFullName ?? '', existing?.clientEmail ?? v.clientEmail, v.currencyId,
       v.creditLimit, available,
       v.interestRate, v.interestRateType as InterestRateType,
       (v.capitalizationPeriod as CapitalizationPeriod | null) ?? null,
       v.lateInterestRate, v.lateInterestRateType as InterestRateType,
       v.maxTermDays, v.cutoffDay, v.paymentDay,
-      v.status as CreditProfileStatus,
+      existing?.status ?? CreditProfileStatus.ACTIVE,
     );
-    if (this.editing) this.credit.updateProfile(p);
-    else this.credit.createProfile(storeId, p);
-    this.router.navigate(['/app/store/credit-profiles']);
+    const goToList = () => this.router.navigate(['/app/store/credit-profiles']);
+    if (this.editing) this.credit.updateProfile(p, goToList);
+    else this.credit.createProfile(storeId, v.clientEmail, p, goToList);
   }
 }

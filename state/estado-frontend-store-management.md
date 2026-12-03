@@ -37,7 +37,10 @@ Tiendas (admin `SYSTEM_ADMIN`) y catálogo de productos (admin
 - `views/stores-list` — US-13, `/app/system/stores`.
 - `views/store-form` — US-13, `/app/system/stores/new` y
   `/app/system/stores/:id/edit`.
-- `views/products-list` — US-11, `/app/store/products`.
+- `views/products-list` — US-11, `/app/store/products`. Recarga vía
+  `effect()` sobre `AuthStore.activeStoreId()` (antes solo cargaba una
+  vez en `ngOnInit`, dejando productos de la tienda anterior al
+  cambiar de tienda activa).
 - `views/product-form` — US-11, `/app/store/products/new` y
   `/app/store/products/:id/edit`. **Pendiente #3:** barra de progreso
   en vivo (`mat-progress-bar`), banner de error del backend y bloqueo

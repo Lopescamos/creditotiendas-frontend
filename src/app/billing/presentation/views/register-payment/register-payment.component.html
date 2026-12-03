@@ -28,12 +28,29 @@
       </tbody>
     </table>
 
+    <form [formGroup]="form" style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-top: 16px;">
+      <mat-form-field appearance="outline">
+        <mat-label>Fecha de pago</mat-label>
+        <input matInput type="date" formControlName="paymentDate" />
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Método de pago</mat-label>
+        <mat-select formControlName="paymentMethod">
+          @for (m of paymentMethods; track m) { <mat-option [value]="m">{{ m }}</mat-option> }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Referencia (opcional)</mat-label>
+        <input matInput formControlName="reference" />
+      </mat-form-field>
+    </form>
+
     <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--ct-border);">
       <div>
         <div class="ct-kpi__label">Monto exigible total</div>
         <div class="ct-kpi__value">S/ {{ total() | number:'1.2-2' }}</div>
       </div>
-      <button mat-flat-button class="btn-primary" (click)="confirm()" [disabled]="billing.loading()">Confirmar pago</button>
+      <button mat-flat-button class="btn-primary" (click)="confirm()" [disabled]="billing.loading() || form.invalid">Confirmar pago</button>
     </div>
   }
 </div>

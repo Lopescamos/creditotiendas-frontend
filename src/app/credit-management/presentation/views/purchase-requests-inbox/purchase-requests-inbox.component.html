@@ -24,7 +24,7 @@
         @for (r of credit.requests(); track r.id) {
           <tr>
             <td>#{{ r.id }}</td>
-            <td>Perfil {{ r.creditProfileId }}</td>
+            <td>{{ clientLabel(r.creditProfileId) }}</td>
             <td>{{ r.items.length }}</td>
             <td>S/ {{ r.totalAmount | number:'1.2-2' }}</td>
             <td>{{ r.requestedAt | date:'short' }}</td>

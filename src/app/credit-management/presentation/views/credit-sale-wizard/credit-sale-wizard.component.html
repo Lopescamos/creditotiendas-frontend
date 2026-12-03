@@ -14,7 +14,7 @@
     <mat-label>Perfil de crédito</mat-label>
     <mat-select formControlName="creditProfileId">
       @for (p of credit.profiles(); track p.id) {
-        <mat-option [value]="p.id">{{ p.clientFullName }} · {{ p.clientDocument }} · disponible S/ {{ p.availableCredit | number:'1.2-2' }}</mat-option>
+        <mat-option [value]="p.id">{{ p.clientFullName }} · {{ p.clientEmail }} · disponible S/ {{ p.availableCredit | number:'1.2-2' }}</mat-option>
       }
     </mat-select>
   </mat-form-field>
@@ -110,21 +110,21 @@
   <div class="ct-card" style="margin-top: 18px;">
     <h3 class="ct-section-title">Vista previa del cronograma</h3>
     <div class="ct-grid ct-grid--kpis" style="margin-bottom: 14px;">
-      <div class="ct-kpi"><span class="ct-kpi__label">Cuota</span><span class="ct-kpi__value">S/ {{ plan.installmentAmount | number:'1.2-2' }}</span></div>
+      <div class="ct-kpi"><span class="ct-kpi__label">Cuota</span><span class="ct-kpi__value">S/ {{ plan.fixedInstallment | number:'1.2-2' }}</span></div>
       <div class="ct-kpi"><span class="ct-kpi__label">Intereses totales</span><span class="ct-kpi__value">S/ {{ plan.totalInterest | number:'1.2-2' }}</span></div>
-      <div class="ct-kpi"><span class="ct-kpi__label">Total a pagar</span><span class="ct-kpi__value">S/ {{ plan.totalAmount | number:'1.2-2' }}</span></div>
-      <div class="ct-kpi"><span class="ct-kpi__label">Nº de cuotas</span><span class="ct-kpi__value">{{ plan.installmentCount }}</span></div>
+      <div class="ct-kpi"><span class="ct-kpi__label">Total a pagar</span><span class="ct-kpi__value">S/ {{ plan.totalToPay | number:'1.2-2' }}</span></div>
+      <div class="ct-kpi"><span class="ct-kpi__label">Nº de cuotas</span><span class="ct-kpi__value">{{ plan.installments.length }}</span></div>
     </div>
     <table class="ct-table">
       <thead><tr><th>#</th><th>Vence</th><th>Capital</th><th>Interés</th><th>Cuota</th><th>Saldo</th></tr></thead>
       <tbody>
-        @for (r of plan.schedule; track r.number) {
+        @for (r of plan.installments; track r.number) {
           <tr>
             <td>{{ r.number }}</td>
             <td>{{ r.dueDate | date:'mediumDate' }}</td>
-            <td>S/ {{ r.principal | number:'1.2-2' }}</td>
+            <td>S/ {{ r.capital | number:'1.2-2' }}</td>
             <td>S/ {{ r.interest | number:'1.2-2' }}</td>
-            <td><strong>S/ {{ r.installment | number:'1.2-2' }}</strong></td>
+            <td><strong>S/ {{ r.amount | number:'1.2-2' }}</strong></td>
             <td>S/ {{ r.remainingBalance | number:'1.2-2' }}</td>
           </tr>
         }

@@ -10,18 +10,13 @@
 
 <form [formGroup]="form" (ngSubmit)="save()" class="ct-card" style="max-width: 820px; display: grid; gap: 4px;">
   <h3 class="ct-section-title">Cliente</h3>
-  <div style="display: grid; grid-template-columns: 180px 1fr 1fr; gap: 12px;">
+  @if (!editing) {
+    <p class="ct-page-subtitle">El cliente debe existir previamente como usuario (rol CLIENT) — créalo desde Usuarios si todavía no tiene cuenta.</p>
+  }
+  <div style="display: grid; grid-template-columns: 1fr; gap: 12px;">
     <mat-form-field appearance="outline">
-      <mat-label>ID de usuario</mat-label>
-      <input matInput type="number" formControlName="clientUserId" />
-    </mat-form-field>
-    <mat-form-field appearance="outline">
-      <mat-label>Nombre completo</mat-label>
-      <input matInput formControlName="clientFullName" />
-    </mat-form-field>
-    <mat-form-field appearance="outline">
-      <mat-label>Documento</mat-label>
-      <input matInput formControlName="clientDocument" />
+      <mat-label>Email del cliente</mat-label>
+      <input matInput type="email" formControlName="clientEmail" [readonly]="editing" />
     </mat-form-field>
   </div>
 
@@ -92,6 +87,9 @@
     </mat-form-field>
   }
 
+  @if (credit.error()) {
+    <div class="ct-error" style="color: #c62828; font-size: 0.9rem;">{{ credit.error() }}</div>
+  }
   <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 10px;">
     <a mat-stroked-button routerLink="/app/store/credit-profiles">Cancelar</a>
     <button mat-flat-button type="submit" class="btn-primary" [disabled]="form.invalid">Guardar</button>

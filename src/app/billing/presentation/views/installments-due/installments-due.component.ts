@@ -1,4 +1,4 @@
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
@@ -6,6 +6,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { AuthStore } from '../../../../iam/application/auth.store';
 import { BillingStore } from '../../../application/billing.store';
+import { CreditManagementStore } from '../../../../credit-management/application/credit-management.store';
 
 @Component({
   selector: 'app-installments-due',
@@ -13,9 +14,10 @@ import { BillingStore } from '../../../application/billing.store';
   imports: [CommonModule, RouterLink, MatIconModule, MatButtonModule, MatCheckboxModule],
   templateUrl: './installments-due.component.html',
 })
-export class InstallmentsDueComponent implements OnInit {
+export class InstallmentsDueComponent {
   private auth = inject(AuthStore);
   protected billing = inject(BillingStore);
+  protected credit = inject(CreditManagementStore);
   protected selected = signal<Set<number>>(new Set());
 
   readonly selectedByProfile = computed(() => {
@@ -31,7 +33,20 @@ export class InstallmentsDueComponent implements OnInit {
     return map;
   });
 
-  ngOnInit() { const s = this.auth.activeStoreId(); if (s) this.billing.loadDueByStore(s); }
+  constructor() {
+    effect(() => {
+      const s = this.auth.activeStoreId();
+      if (s) {
+        this.billing.loadDueByStore(s);
+        this.credit.loadProfilesByStore(s);
+      }
+    });
+  }
+
+  clientLabel(creditProfileId: number): string {
+    const p = this.credit.profiles().find((x) => x.id === creditProfileId);
+    return p ? `${p.clientFullName} · ${p.clientEmail}` : `Perfil #${creditProfileId}`;
+  }
 
   toggle(id: number, checked: boolean) {
     this.selected.update((s) => {

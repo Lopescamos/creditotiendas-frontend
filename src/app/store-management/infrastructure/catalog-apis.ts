@@ -21,7 +21,8 @@ export class MeasurementUnitsApiEndpoint {
   getAll(): Observable<MeasurementUnit[]> {
     return this.http.get<any>(this.url).pipe(map((r) => {
       const list = Array.isArray(r) ? r : (r.measurementUnits ?? []);
-      return list.map((x: any) => new MeasurementUnit(x.id, x.code ?? '', x.name ?? ''));
+      // el backend usa "abbreviation", no "code"
+      return list.map((x: any) => new MeasurementUnit(x.id, x.abbreviation ?? '', x.name ?? ''));
     }));
   }
 }

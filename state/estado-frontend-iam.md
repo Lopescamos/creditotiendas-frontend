@@ -5,14 +5,22 @@ Autenticación, sesión y gestión de usuarios/roles.
 ## Domain
 
 - `User`, `Role`, `AuthenticatedUser` (el usuario tras `sign-in`,
-  incluye `token` y `storeIds`).
+  incluye `token` y `stores: UserStoreRef[]`).
+- `UserStoreRef` (`{ id, tradeName }`) — reemplazó al `storeIds:
+  number[]` plano (pendiente #9). **Ojo:** `sign-in` y `GET /users`
+  todavía no mandan `tradeName` real pese a que se asumió que sí — ver
+  nota al final.
 
 ## Infrastructure
 
 - `authentication-api.ts` — `POST /authentication/sign-in` y
-  `GET /users/me` (hidratación de sesión).
+  `GET /users/me` (hidratación de sesión). Si la respuesta no trae
+  `stores`, arma refs de respaldo a partir de `storeIds` (`tradeName`
+  vacío).
 - `users-api-endpoint.ts` — CRUD + `PATCH .../status` + vínculo con
-  tiendas.
+  tiendas (`POST/DELETE .../{id}/stores`) + `updateName()`. Mismo
+  respaldo `stores`/`storeIds` que `authentication-api.ts` vía
+  `UserAssembler`.
 - `roles-api-endpoint.ts` — `GET /roles` (combo).
 - `auth-storage.ts` — clave `AUTH_TOKEN_KEY` y acceso a
   `localStorage`.
@@ -30,15 +38,28 @@ Autenticación, sesión y gestión de usuarios/roles.
     `ACTIVE_STORE_KEY` para sobrevivir recargas; si la guardada deja
     de estar vinculada, cae a la primera disponible.
 - `iam.store.ts` — listado/CRUD de usuarios y catálogo de roles para
-  el panel `SYSTEM_ADMIN`.
+  el panel `SYSTEM_ADMIN`. **Pendiente #6 resuelto:** `updateName(id,
+  firstName, lastName)`, `assignStore(userId, storeId)` y
+  `unassignStore(userId, storeId)` (optimista: filtra la tienda del
+  signal sin esperar un segundo fetch).
 
 ## Presentation
 
 - `views/login` — US-14 pre-condición / UF-01.
 - `views/users-list` — US-14, ruta `/app/system/users`, guard
-  `roleGuard([SystemAdmin])`.
+  `roleGuard([SystemAdmin])`. **Pendiente #6 resuelto:** edición
+  inline de nombre/apellido, columna "Tiendas" visible para todos los
+  roles (antes solo `STORE_ADMIN`) con chip + botón "quitar" y selector
+  "Agregar tienda" (filtra las ya asignadas contra
+  `StoreManagementStore`). `storeName(s)` resuelve el nombre real
+  contra `StoreManagementStore` cuando el backend no manda
+  `tradeName`, con fallback a `Tienda #{id}`.
 - `views/user-form` — US-14, rutas `/app/system/users/new` y
   (pendiente de registrar) `/app/system/users/:id/edit`.
+
+**Eliminar usuario (hard-delete)** sigue sin método en `UsersApiEndpoint`
+ni botón en `users-list`: `DELETE /api/v1/users/{id}` no existe todavía
+en el backend (parte de pendiente #6).
 
 ## Rutas que aporta
 
@@ -78,3 +99,13 @@ Autenticación, sesión y gestión de usuarios/roles.
 
 - Shared importa `AUTH_TOKEN_KEY` y `AuthStore` de iam (dependencia
   conocida, ver `estado-frontend-shared.md`).
+- **Deuda real con backend (confirmada, no es bug de frontend):**
+  `POST /authentication/sign-in` y `GET /api/v1/users` siguen
+  devolviendo solo `storeIds: number[]`, no `stores: [{id, tradeName}]`
+  como asumieron los commits de pendiente #6 y #9. El frontend ya
+  tolera ambos shapes (ver `authentication-api.ts` y
+  `user-assembler.ts`), pero sin `tradeName` real del backend el
+  topbar y `users-list` muestran `Tienda #{id}` en vez del nombre.
+  Falta que backend: (a) agregue `tradeName` a esas dos respuestas, o
+  (b) habilite `GET /api/v1/stores/{id}` para `STORE_ADMIN` sobre su
+  propia tienda.

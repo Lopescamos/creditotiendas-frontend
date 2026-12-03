@@ -3,6 +3,6 @@ export interface AccountStatementResource extends BaseResource {
   creditProfileId?: number; period?: string;
   previousBalance?: number; periodPurchases?: number; periodPayments?: number;
   periodInterest?: number; periodLateFees?: number;
-  finalBalance?: number; generatedAt?: string;
+  finalBalance?: number; cutoffDate?: string;
 }
 export interface AccountStatementsResponse extends BaseResponse { accountStatements?: AccountStatementResource[]; }

@@ -40,14 +40,22 @@ export class CreditManagementStore {
       error: (e: Error) => { this.errorSignal.set(e.message); this.loadingSignal.set(false); },
     });
   }
-  createProfile(storeId: number, p: CreditProfile) {
-    this.profilesEp.create(storeId, p).subscribe({
-      next: (x) => this.profilesSignal.update((xs) => [...xs, x]),
+  createProfile(storeId: number, clientEmail: string, p: CreditProfile, onSuccess?: () => void) {
+    this.errorSignal.set(null);
+    this.profilesEp.create(storeId, clientEmail, p).subscribe({
+      next: (x) => { this.profilesSignal.update((xs) => [...xs, x]); onSuccess?.(); },
       error: (e: Error) => this.errorSignal.set(e.message),
     });
   }
-  updateProfile(p: CreditProfile) {
+  updateProfile(p: CreditProfile, onSuccess?: () => void) {
+    this.errorSignal.set(null);
     this.profilesEp.update(p.id, p).subscribe({
+      next: (x) => { this.profilesSignal.update((xs) => xs.map((y) => y.id === x.id ? x : y)); onSuccess?.(); },
+      error: (e: Error) => this.errorSignal.set(e.message),
+    });
+  }
+  toggleProfileStatus(id: number, active: boolean) {
+    this.profilesEp.updateStatus(id, active).subscribe({
       next: (x) => this.profilesSignal.update((xs) => xs.map((y) => y.id === x.id ? x : y)),
       error: (e: Error) => this.errorSignal.set(e.message),
     });
@@ -93,6 +101,17 @@ export class CreditManagementStore {
     });
   }
   clearSelectedSale() { this.selectedSaleSignal.set(null); this.selectedSalePlanSignal.set(null); }
+
+  /** Limpia los datos de la sesion anterior para que no se filtren entre tiendas/usuarios. */
+  reset() {
+    this.profilesSignal.set([]);
+    this.salesSignal.set([]);
+    this.requestsSignal.set([]);
+    this.simulationSignal.set(null);
+    this.selectedSaleSignal.set(null);
+    this.selectedSalePlanSignal.set(null);
+    this.errorSignal.set(null);
+  }
 
   loadRequestsByStore(storeId: number, status?: string) {
     this.loadingSignal.set(true);

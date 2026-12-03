@@ -1,4 +1,4 @@
-import { Component, computed, inject, OnInit } from '@angular/core';
+import { Component, computed, effect, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
@@ -17,7 +17,7 @@ interface MonthBar { label: string; paid: number; pending: number; }
   templateUrl: './store-dashboard.component.html',
   styleUrl: './store-dashboard.component.css',
 })
-export class StoreDashboardComponent implements OnInit {
+export class StoreDashboardComponent {
   private auth = inject(AuthStore);
   protected credit = inject(CreditManagementStore);
   protected billing = inject(BillingStore);
@@ -70,12 +70,14 @@ export class StoreDashboardComponent implements OnInit {
 
   readonly maxBar = computed(() => Math.max(...this.months.map((m) => m.paid + m.pending)));
 
-  ngOnInit() {
-    const s = this.storeId();
-    if (s) {
-      this.billing.loadDueByStore(s);
-      this.credit.loadProfilesByStore(s);
-    }
+  constructor() {
+    effect(() => {
+      const s = this.storeId();
+      if (s) {
+        this.billing.loadDueByStore(s);
+        this.credit.loadProfilesByStore(s);
+      }
+    });
   }
 
   barHeight(value: number): number { return (value / this.maxBar()) * 160; }

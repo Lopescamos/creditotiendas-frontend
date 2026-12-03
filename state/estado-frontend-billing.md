@@ -21,6 +21,9 @@ de cuenta mensuales.
   (calcula desglose) y `POST /credit-profiles/{id}/payments`
   (**sin monto** en el request).
 - `account-statements-api-endpoint.ts` — listado por perfil y detalle.
+- **Pendiente #8 resuelto:** `payments-api-endpoint.ts` expone
+  `listByProfile(creditProfileId)` → `GET
+  /credit-profiles/{id}/payments`, antes sin usar.
 - **Pendiente #4 resuelto:** `billing-jobs-api-endpoint.ts` con
   `runOverdueSweep(asOf?)` y `runAccountStatements(asOf?)` → `POST` a
   `/api/v1/admin/billing/jobs/{overdue-sweep,account-statements}`.
@@ -34,10 +37,19 @@ de cuenta mensuales.
   - **Pendiente #4:** expone `jobRunning` y `jobMessage`;
     `runOverdueSweep()` y `runAccountStatements()` orquestan los
     triggers y reportan el resultado al UI.
+  - **Pendiente #8 resuelto:** `loadPayments(creditProfileId)` llena
+    el signal `payments` (antes la pantalla "Pagos" solo mostraba
+    cuotas por vencer/vencidas, nunca pagos ya registrados).
+  - Recarga `installmentsDue`/`accountStatements` vía `effect()` sobre
+    `AuthStore.activeStoreId()` (mismo patrón que `credit-management`
+    y `store-management`) para no arrastrar datos de la tienda
+    anterior al cambiar de tienda activa.
 
 ## Presentation
 
-- `views/installments-due` — US-05 (UF-10), listado del día.
+- `views/installments-due` — US-05 (UF-10), listado del día. Columna
+  "Cliente" muestra nombre y correo reales (antes el id crudo del
+  perfil).
 - `views/register-payment` — US-05 (UF-10), confirmación con
   desglose; sin campo de monto.
 - `views/account-statements-list` — US-06 (UF-11), solo lectura.
@@ -45,6 +57,10 @@ de cuenta mensuales.
   `/app/system/billing-jobs` (solo `SYSTEM_ADMIN`) — dispara los dos
   jobs con una fecha `asOf` opcional, muestra estado `running` y
   banner de éxito/error.
+- **Pendiente #8 resuelto:** `views/payment-history` en
+  `/app/store/credit-profiles/:id/payments`, enlazada desde
+  `credit-profiles-list`; lista los pagos ya registrados de un
+  cliente (antes no existía ninguna vista para esto).
 
 ## Rutas que aporta
 
@@ -52,6 +68,7 @@ de cuenta mensuales.
 - `app/store/payments/register`.
 - `app/store/account-statements`.
 - `app/system/billing-jobs` (pendiente #4).
+- `app/store/credit-profiles/:id/payments` (pendiente #8).
 
 ## US / UF cubiertos
 
@@ -80,5 +97,6 @@ de cuenta mensuales.
 ## Notas
 
 - Pendiente #4 (triggers del scheduler) resuelto en esta iteración.
+- Pendiente #8 (historial de pagos) resuelto en esta iteración.
 - `credit-management/store-dashboard` consume este store para KPIs
   (dependencia inversa conocida).

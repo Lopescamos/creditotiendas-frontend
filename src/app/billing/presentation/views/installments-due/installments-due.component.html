@@ -14,7 +14,7 @@
   @else {
     <table class="ct-table">
       <thead>
-        <tr><th></th><th>Cliente (perfil)</th><th>Venta</th><th>Cuota</th><th>Vence</th><th>Capital</th><th>Interés</th><th>Total</th><th>Estado</th></tr>
+        <tr><th></th><th>Cliente</th><th>Venta</th><th>Cuota</th><th>Vence</th><th>Capital</th><th>Interés</th><th>Total</th><th>Estado</th></tr>
       </thead>
       <tbody>
         @for (i of billing.dueByStore(); track i.id) {
@@ -23,7 +23,7 @@
               <mat-checkbox [checked]="selected().has(i.id)" (change)="toggle(i.id, $event.checked)"
                             [disabled]="i.status === 'PAID_ON_TIME' || i.status === 'PAID_LATE'"></mat-checkbox>
             </td>
-            <td>#{{ i.creditProfileId }}</td>
+            <td>{{ clientLabel(i.creditProfileId) }}</td>
             <td>#{{ i.creditSaleId }}</td>
             <td>{{ i.installmentNumber }}</td>
             <td>{{ i.dueDate | date:'mediumDate' }}</td>

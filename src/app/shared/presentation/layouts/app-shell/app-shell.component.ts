@@ -26,8 +26,15 @@ export class AppShellComponent {
   protected auth = inject(AuthStore);
   readonly user = this.auth.user;
   readonly showStoreSelector = computed(() => this.auth.isStoreAdmin() && this.auth.hasMultipleStores());
+  readonly showStoreLabel = computed(() => this.auth.isStoreAdmin() && !this.auth.hasMultipleStores() && this.auth.availableStores().length === 1);
 
   onStoreChange(id: number) { this.auth.setActiveStore(id); }
+
+  /** El sign-in todavia no siempre manda tradeName; si falta, se muestra el id como fallback. */
+  storeLabel(s: { id: number; tradeName: string } | null): string {
+    if (!s) return '';
+    return s.tradeName || `Tienda #${s.id}`;
+  }
 
   readonly brand = computed(() => this.user()?.role === UserRole.SystemAdmin
     ? { mark: 'SA', name: 'Panel Sistema', tag: 'ADMINISTRACIÓN' }

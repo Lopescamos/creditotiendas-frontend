@@ -14,18 +14,19 @@
   @else {
     <table class="ct-table">
       <thead><tr>
-        <th>Cliente</th><th>Documento</th><th>Línea</th><th>Disponible</th><th>Uso</th><th>Tasa</th><th>Estado</th><th></th>
+        <th>Cliente</th><th>Email</th><th>Línea</th><th>Disponible</th><th>Uso</th><th>Tasa</th><th>Estado</th><th></th>
       </tr></thead>
       <tbody>
         @for (p of store.profiles(); track p.id) {
           <tr>
             <td>{{ p.clientFullName }}</td>
-            <td>{{ p.clientDocument }}</td>
+            <td>{{ p.clientEmail }}</td>
             <td>S/ {{ p.creditLimit | number:'1.2-2' }}</td>
             <td>S/ {{ p.availableCredit | number:'1.2-2' }}</td>
             <td>{{ usage(p) }}%</td>
             <td>{{ p.interestRate | number:'1.2-4' }}% {{ p.interestRateType }}</td>
             <td>
+              <mat-slide-toggle [checked]="p.status === 'ACTIVE'" (change)="toggle(p.id, $event.checked)"></mat-slide-toggle>
               @if (p.status === 'ACTIVE') { <span class="ct-badge ct-badge--success">Activo</span> }
               @else if (p.status === 'SUSPENDED') { <span class="ct-badge ct-badge--warning">Suspendido</span> }
               @else if (p.status === 'BLOCKED') { <span class="ct-badge ct-badge--danger">Bloqueado</span> }
@@ -34,6 +35,9 @@
             <td>
               <a mat-icon-button [routerLink]="['/app/store/credit-profiles', p.id, 'edit']">
                 <mat-icon fontSet="material-symbols-outlined">edit</mat-icon>
+              </a>
+              <a mat-icon-button [routerLink]="['/app/store/credit-profiles', p.id, 'payments']" title="Historial de pagos">
+                <mat-icon fontSet="material-symbols-outlined">payments</mat-icon>
               </a>
             </td>
           </tr>

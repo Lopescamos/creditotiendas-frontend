@@ -29,14 +29,14 @@ export class CreditSaleDetailComponent implements OnInit, OnDestroy {
     const plan = this.credit.selectedSalePlan();
     const real = this.billing.saleInstallments();
     if (!plan) return [];
-    return plan.schedule.map((sch) => {
+    return plan.installments.map((sch) => {
       const realCuota = real.find((i) => i.installmentNumber === sch.number);
       return {
         number: sch.number,
         dueDate: sch.dueDate,
-        principal: sch.principal,
+        principal: sch.capital,
         interest: sch.interest,
-        installment: sch.installment,
+        installment: sch.amount,
         remainingBalance: sch.remainingBalance,
         status: realCuota?.status ?? null,
         paidAt: realCuota?.paidAt ?? null,

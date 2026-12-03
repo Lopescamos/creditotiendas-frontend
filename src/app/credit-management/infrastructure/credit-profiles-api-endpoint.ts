@@ -18,9 +18,10 @@ export class CreditProfilesApiEndpoint {
         : this.assembler.toEntitiesFromResponse(r as CreditProfilesResponse)),
     );
   }
-  create(storeId: number, p: CreditProfile): Observable<CreditProfile> {
+  create(storeId: number, clientEmail: string, p: CreditProfile): Observable<CreditProfile> {
     const url = `${environment.apiBaseUrl}/api/v1/stores/${storeId}/credit-profiles`;
-    return this.http.post<CreditProfileResource>(url, this.assembler.toResourceFromEntity(p))
+    const payload = { ...this.assembler.toResourceFromEntity(p), clientEmail };
+    return this.http.post<CreditProfileResource>(url, payload)
       .pipe(map((r) => this.assembler.toEntityFromResource(r)));
   }
   get(id: number): Observable<CreditProfile> {
@@ -32,8 +33,8 @@ export class CreditProfilesApiEndpoint {
       this.assembler.toResourceFromEntity(p))
       .pipe(map((r) => this.assembler.toEntityFromResource(r)));
   }
-  updateStatus(id: number, status: string): Observable<CreditProfile> {
-    return this.http.patch<CreditProfileResource>(`${environment.apiBaseUrl}/api/v1/credit-profiles/${id}/status`, { status })
+  updateStatus(id: number, active: boolean): Observable<CreditProfile> {
+    return this.http.patch<CreditProfileResource>(`${environment.apiBaseUrl}/api/v1/credit-profiles/${id}/status`, { active })
       .pipe(map((r) => this.assembler.toEntityFromResource(r)));
   }
 }

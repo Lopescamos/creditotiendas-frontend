@@ -1,0 +1,30 @@
+<div class="ct-toolbar">
+  <div>
+    <h1 class="ct-page-title">Historial de pagos</h1>
+    <p class="ct-page-subtitle">Pagos registrados para {{ clientLabel() }}.</p>
+  </div>
+  <a mat-flat-button routerLink="/app/store/credit-profiles">
+    <mat-icon fontSet="material-symbols-outlined">arrow_back</mat-icon> Volver
+  </a>
+</div>
+
+<div class="ct-card">
+  @if (billing.loading()) { <p class="ct-page-subtitle">Cargando pagos…</p> }
+  @else if (billing.payments().length === 0) { <p class="ct-page-subtitle">Este cliente aún no tiene pagos registrados.</p> }
+  @else {
+    <table class="ct-table">
+      <thead><tr><th>Fecha</th><th>Método</th><th>Referencia</th><th>Monto</th><th>Cuotas cubiertas</th></tr></thead>
+      <tbody>
+        @for (p of billing.payments(); track p.id) {
+          <tr>
+            <td>{{ p.paymentDate | date:'mediumDate' }}</td>
+            <td>{{ p.paymentMethod }}</td>
+            <td>{{ p.reference || '—' }}</td>
+            <td><strong>S/ {{ p.totalAmount | number:'1.2-2' }}</strong></td>
+            <td>{{ p.allocations.length }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</div>

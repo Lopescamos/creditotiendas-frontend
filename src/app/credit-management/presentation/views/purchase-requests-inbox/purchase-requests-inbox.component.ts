@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, effect, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
@@ -15,16 +15,25 @@ import { CreditManagementStore } from '../../../application/credit-management.st
   imports: [CommonModule, FormsModule, MatIconModule, MatButtonModule, MatMenuModule, MatFormFieldModule, MatSelectModule],
   templateUrl: './purchase-requests-inbox.component.html',
 })
-export class PurchaseRequestsInboxComponent implements OnInit {
+export class PurchaseRequestsInboxComponent {
   private auth = inject(AuthStore);
   protected credit = inject(CreditManagementStore);
   protected statusFilter = signal<string>('PENDING');
 
-  ngOnInit() { this.load(); }
-  onFilterChange(s: string) { this.statusFilter.set(s); this.load(); }
-  private load() {
-    const storeId = this.auth.activeStoreId();
-    if (storeId) this.credit.loadRequestsByStore(storeId, this.statusFilter() || undefined);
+  constructor() {
+    effect(() => {
+      const storeId = this.auth.activeStoreId();
+      const status = this.statusFilter();
+      if (storeId) {
+        this.credit.loadRequestsByStore(storeId, status || undefined);
+        this.credit.loadProfilesByStore(storeId);
+      }
+    });
+  }
+  onFilterChange(s: string) { this.statusFilter.set(s); }
+  clientLabel(creditProfileId: number): string {
+    const p = this.credit.profiles().find((x) => x.id === creditProfileId);
+    return p ? `${p.clientFullName} · ${p.clientEmail}` : `Perfil #${creditProfileId}`;
   }
   approve(id: number) {
     if (confirm('Al aprobar se generará automáticamente la venta a crédito con las condiciones vigentes del perfil. ¿Continuar?')) {

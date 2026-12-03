@@ -55,6 +55,13 @@ export const routes: Routes = [
               ),
           },
           {
+            path: 'credit-profiles/:id/payments',
+            loadComponent: () =>
+              import('./billing/presentation/views/payment-history/payment-history.component').then(
+                (m) => m.PaymentHistoryComponent,
+              ),
+          },
+          {
             path: 'credit-sales',
             loadComponent: () =>
               import('./credit-management/presentation/views/credit-sales-list/credit-sales-list.component').then(

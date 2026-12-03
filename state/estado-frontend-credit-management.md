@@ -37,13 +37,22 @@ solicitudes de compra.
   - **Pendiente #2:** `selectedSale` + `selectedSalePlan`,
     `loadSale(id)` y `loadPaymentPlan(id)` para alimentar la vista
     de detalle; `clearSelectedSale()` al desmontar.
+  - **Pendiente #7 resuelto:** `toggleProfileStatus(id, active)` ya
+    usaba el endpoint `updateStatus` (existía sin usar); ahora
+    conectado al `mat-slide-toggle` de `credit-profiles-list`.
+  - Recarga perfiles/ventas/solicitudes vía `effect()` sobre
+    `AuthStore.activeStoreId()` para no arrastrar datos de la tienda
+    anterior al cambiar de tienda activa.
 
 ## Presentation
 
 - `views/store-dashboard` — US-01 (UF-05), KPIs + gráfico; consume
   también `billing.store` para mora/vencimientos.
 - `views/credit-profiles-list` + `credit-profile-form` — US-04
-  (UF-06).
+  (UF-06). **Pendiente #7 resuelto:** toggle activar/desactivar
+  perfil (antes el estado solo se mostraba como badge de solo
+  lectura) y enlace al historial de pagos del cliente
+  (`billing/payment-history`).
 - `views/credit-sales-list` — US-02 vista histórica; enlaza al
   detalle en `credit-sales/:id`.
 - `views/credit-sale-detail` — **pendiente #2 resuelto**: cronograma
@@ -52,7 +61,9 @@ solicitudes de compra.
 - `views/credit-sale-wizard` — US-02 (UF-07), stepper: cliente →
   productos → modalidad/plazo → simular → confirmar.
 - `views/purchase-requests-inbox` — US-12 (UF-08); aprobar genera la
-  venta automáticamente en backend (sin segundo request).
+  venta automáticamente en backend (sin segundo request). Columna
+  "Cliente" resuelve nombre y correo reales contra el perfil (antes
+  mostraba `Perfil {id}`).
 
 ## Rutas que aporta
 
@@ -88,3 +99,5 @@ solicitudes de compra.
 - El store-dashboard depende de `BillingStore` (dependencia conocida
   entre BCs; el dashboard es una vista agregada de lectura).
 - Pendiente #2 (detalle de venta con `payment-plan`) resuelto.
+- Pendiente #7 (toggle activar/desactivar perfil + nombre real del
+  cliente) resuelto.

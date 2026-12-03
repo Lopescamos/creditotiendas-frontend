@@ -43,6 +43,9 @@
       </mat-select>
     </mat-form-field>
   }
+  @if (iam.error()) {
+    <div class="ct-error" style="color: #c62828; font-size: 0.9rem;">{{ iam.error() }}</div>
+  }
   <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 10px;">
     <a mat-stroked-button routerLink="/app/system/users">Cancelar</a>
     <button mat-flat-button type="submit" class="btn-primary" [disabled]="form.invalid">Crear usuario</button>

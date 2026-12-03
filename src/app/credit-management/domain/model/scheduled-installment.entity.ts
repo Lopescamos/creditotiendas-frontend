@@ -1,8 +1,8 @@
 export interface ScheduledInstallment {
   number: number;
   dueDate: string;
-  principal: number;
+  capital: number;
   interest: number;
-  installment: number;
+  amount: number;
   remainingBalance: number;
 }

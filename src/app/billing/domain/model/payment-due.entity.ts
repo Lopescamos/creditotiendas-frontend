@@ -9,8 +9,6 @@ export interface PaymentDueBreakdown {
   total: number;
 }
 export interface PaymentDue {
-  creditProfileId: number;
-  asOf: string;
   items: PaymentDueBreakdown[];
-  totalAmount: number;
+  totalAmount: number; // el backend no lo agrega; se suma en el frontend
 }

@@ -104,4 +104,11 @@ export class StoreManagementStore {
       error: (e: Error) => this.errorSignal.set(e.message),
     });
   }
+
+  /** Limpia los productos/tiendas de la sesion anterior para que no se filtren entre usuarios. */
+  reset() {
+    this.storesSignal.set([]);
+    this.productsSignal.set([]);
+    this.errorSignal.set(null);
+  }
 }

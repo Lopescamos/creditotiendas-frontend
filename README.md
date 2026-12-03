@@ -88,7 +88,7 @@ En local se usa `src/environments/environment.development.ts`, que apunta a
 
 - Nombres de entidades en TypeScript en inglés (`CreditProfile`, `CreditSale`) aunque las tablas en BD estén en español — el backend expone los recursos en inglés (la naming strategy mapea `CreditSalePersistenceEntity → credit_sales`).
 - Login persiste JWT y user en `localStorage` bajo `ct.auth.token` / `ct.auth.user`. Logout limpia ambos.
-- Cada STORE_ADMIN opera sobre su primera `storeId`; si en el futuro un admin administra varias, se agrega un selector en el topbar.
+- Cada STORE_ADMIN tiene una `storeId` activa (persistida en `localStorage`); si el admin tiene 2+ tiendas vinculadas, el topbar muestra un selector (`AuthStore.setActiveStore()`). El nombre comercial que se ve ahí (`tradeName`) todavía no lo manda el backend en `sign-in`/`GET /users` — se muestra `Tienda #{id}` como fallback hasta que se resuelva (ver pendiente #9 en `state/pendientes.md`).
 - La vista de Clientes crea el perfil de crédito (US-04), **no** crea el usuario cliente — eso se hace desde Usuarios (US-14) con `POST /api/v1/users`, rol `CLIENT`, y luego el Store Admin abre el perfil para ese `clientUserId` en su tienda.
 
 ## Estado del proyecto
@@ -100,6 +100,16 @@ El backlog de la primera iteración (#1–#5, ver `state/pendientes.md`) está
 cerrado: selector multi-tienda, detalle de venta con cronograma real,
 progreso/error en subida de imagen a Cloudinary, triggers manuales de
 `BillingScheduler` y ampliación de cobertura de tests.
+
+Segunda iteración (#6–#9) también cerrada del lado de frontend: edición
+de nombre/tienda de un admin ya creado, toggle activar/desactivar en
+perfiles de crédito, historial de pagos por cliente. Queda un pendiente
+real de **backend**: `sign-in` y `GET /api/v1/users` todavía no mandan
+el nombre comercial (`tradeName`) de las tiendas de un usuario, solo su
+`id` — el frontend ya tolera ambos shapes pero muestra `Tienda #{id}`
+mientras tanto (detalle en pendiente #9 de `state/pendientes.md`).
+También sigue pendiente de backend el hard-delete de usuarios
+(`DELETE /api/v1/users/{id}`, pendiente #6).
 
 Detalle por contexto en `state/estado-frontend-<bc>.md`; backlog y nuevos
 pendientes en `state/pendientes.md`.
