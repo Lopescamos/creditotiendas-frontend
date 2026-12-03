@@ -26,6 +26,7 @@ export class AppShellComponent {
   protected auth = inject(AuthStore);
   readonly user = this.auth.user;
   readonly showStoreSelector = computed(() => this.auth.isStoreAdmin() && this.auth.hasMultipleStores());
+  readonly showStoreLabel = computed(() => this.auth.isStoreAdmin() && !this.auth.hasMultipleStores() && this.auth.availableStores().length === 1);
 
   onStoreChange(id: number) { this.auth.setActiveStore(id); }
 

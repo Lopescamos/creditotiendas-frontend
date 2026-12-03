@@ -22,9 +22,11 @@ pasa por los 5 agentes en orden y deja tu resumen en
      agregado (ya existía `assignStore`); `users-list` ahora tiene
      selector "Agregar tienda" y chip con botón "quitar" por tienda
      asignada.
-   - ✅ **Ver a qué tienda(s) pertenece un admin** — `users-list`
-     resuelve `storeIds` contra `StoreManagementStore` y muestra
-     `nombreComercial` en vez del id crudo.
+   - ✅ **Ver a qué tienda(s) pertenece un admin o cliente** —
+     `users-list` ya no resuelve nada contra `StoreManagementStore`;
+     `GET /users` devuelve `stores: [{ id, tradeName }]` por usuario y
+     la tabla lo muestra directo (solo el nombre, sin el id), también
+     para `CLIENT` (antes solo se veía para `STORE_ADMIN`).
    - **Eliminar usuario (hard-delete)** — `DELETE /api/v1/users/{id}`
      **no existe todavía en el backend** (confirmado). Sigue pendiente
      de punta a punta: backend primero, luego frontend
@@ -48,27 +50,21 @@ pasa por los 5 agentes en orden y deja tu resumen en
 > `stores` y `products` ya tenían editar + activar/desactivar
 > conectados de punta a punta (verificado); no requirieron cambios.
 
-9. **Topbar de `STORE_ADMIN` muestra `Tienda #{{id}}` en vez del nombre**
-   — bloqueado en backend, confirmado con el usuario del proyecto
-   (eligió "pedir que el backend agregue el nombre" en vez de asumir
-   que `GET /stores/{id}` ya es accesible para `STORE_ADMIN`).
-   - El problema: `sign-in` y `GET /users/me` solo devuelven
-     `storeIds: number[]`. El único endpoint que trae
-     `nombreComercial` (`GET /api/v1/stores` / `GET /api/v1/stores/{id}`)
-     está documentado en `docs/contrato-api.md` como rol
-     `SYSTEM_ADMIN` — un `STORE_ADMIN` no tiene forma de resolver el
-     nombre de su propia tienda hoy.
-   - **Backend (primero):** agregar el nombre de la(s) tienda(s) al
-     response de `sign-in` y `GET /users/me` — p. ej.
-     `stores: [{ id, nombreComercial }]` en vez de (o junto a)
-     `storeIds: number[]`.
-   - **Frontend (después):** una vez el backend lo exponga,
-     `AuthenticatedUser`/`auth.store.ts` guardan también el nombre, y
-     `app-shell.component.html` deja de mostrar `Tienda #{{sid}}` para
-     mostrar el nombre (con el id entre paréntesis). El selector debe
-     verse también cuando el `STORE_ADMIN` tiene una sola tienda
-     (hoy `showStoreSelector()` lo oculta si `hasMultipleStores()` es
-     falso, así que con una sola tienda no se muestra nada).
+9. **Topbar de `STORE_ADMIN` mostraba `Tienda #{{id}}` en vez del nombre**
+   — resuelto, de punta a punta (backend + frontend).
+   - Backend: `sign-in` y `GET /users/*` devuelven
+     `stores: [{ id, tradeName }]` en vez de `storeIds: number[]`
+     (breaking change, commit `feat(iam): expone el nombre de tienda
+     en sign-in y /users/me`, mergeado a `develop`).
+   - Frontend: `AuthenticatedUser`, `User`, `auth.store.ts` y los
+     endpoints/assemblers de `iam` migrados al nuevo shape (nuevo tipo
+     `UserStoreRef` en `iam/domain/model/user-store-ref.ts`). El
+     topbar (`app-shell`) pinta el nombre de la tienda activa; si el
+     `STORE_ADMIN` tiene una sola tienda, se muestra su nombre en vez
+     de ocultar el selector. En toda la interfaz (topbar, `users-list`)
+     se decidió mostrar **solo el nombre, sin el id entre paréntesis**
+     — el id numérico solo viaja en el `value` del select y en los
+     bodies de `assignStore`/`unassignStore`, nunca visible en pantalla.
 
 ## Completado
 
