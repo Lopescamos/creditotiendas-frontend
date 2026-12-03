@@ -25,12 +25,12 @@ export class AuthenticationApi {
 
   signIn(email: string, password: string): Observable<AuthenticatedUser> {
     return this.http.post<SignInResponse>(`${this.endpoint}/sign-in`, { email, password } as SignInRequest).pipe(
+      catchError((e) => throwError(() => new Error(e?.error?.message ?? 'Credenciales inválidas'))),
       map((r) => new AuthenticatedUser(
         r.id, r.email,
         (r.fullName ?? `${r.firstName ?? ''} ${r.lastName ?? ''}`.trim()) || r.email,
         r.role, r.token, r.stores ?? (r.storeIds ?? []).map((id) => ({ id, tradeName: '' })),
       )),
-      catchError((e) => throwError(() => new Error(e?.error?.message ?? 'Credenciales inválidas'))),
     );
   }
 }
