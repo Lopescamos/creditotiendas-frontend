@@ -88,7 +88,7 @@ En local se usa `src/environments/environment.development.ts`, que apunta a
 
 - Nombres de entidades en TypeScript en inglés (`CreditProfile`, `CreditSale`) aunque las tablas en BD estén en español — el backend expone los recursos en inglés (la naming strategy mapea `CreditSalePersistenceEntity → credit_sales`).
 - Login persiste JWT y user en `localStorage` bajo `ct.auth.token` / `ct.auth.user`. Logout limpia ambos.
-- Cada STORE_ADMIN tiene una `storeId` activa (persistida en `localStorage`); si el admin tiene 2+ tiendas vinculadas, el topbar muestra un selector (`AuthStore.setActiveStore()`). El nombre comercial que se ve ahí (`tradeName`) todavía no lo manda el backend en `sign-in`/`GET /users` — se muestra `Tienda #{id}` como fallback hasta que se resuelva (ver pendiente #9 en `state/pendientes.md`).
+- Cada STORE_ADMIN tiene una `storeId` activa (persistida en `localStorage`); si el admin tiene 2+ tiendas vinculadas, el topbar muestra un selector (`AuthStore.setActiveStore()`) con el nombre comercial real (`tradeName`) que manda `sign-in`/`GET /users`. El frontend tolera además el shape viejo (`storeIds: number[]`) como respaldo defensivo, mostrando `Tienda #{id}` solo si una respuesta puntual no trae `tradeName` (pendiente #9, cerrado de punta a punta — detalle en `state/pendientes.md`).
 - La vista de Clientes crea el perfil de crédito (US-04), **no** crea el usuario cliente — eso se hace desde Usuarios (US-14) con `POST /api/v1/users`, rol `CLIENT`, y luego el Store Admin abre el perfil para ese `clientUserId` en su tienda.
 
 ## Estado del proyecto
@@ -101,15 +101,13 @@ cerrado: selector multi-tienda, detalle de venta con cronograma real,
 progreso/error en subida de imagen a Cloudinary, triggers manuales de
 `BillingScheduler` y ampliación de cobertura de tests.
 
-Segunda iteración (#6–#9) también cerrada del lado de frontend: edición
-de nombre/tienda de un admin ya creado, toggle activar/desactivar en
-perfiles de crédito, historial de pagos por cliente. Queda un pendiente
-real de **backend**: `sign-in` y `GET /api/v1/users` todavía no mandan
-el nombre comercial (`tradeName`) de las tiendas de un usuario, solo su
-`id` — el frontend ya tolera ambos shapes pero muestra `Tienda #{id}`
-mientras tanto (detalle en pendiente #9 de `state/pendientes.md`).
-También sigue pendiente de backend el hard-delete de usuarios
-(`DELETE /api/v1/users/{id}`, pendiente #6).
+Segunda iteración (#6–#9) cerrada de punta a punta: edición de
+nombre/tienda de un admin ya creado, toggle activar/desactivar en
+perfiles de crédito, historial de pagos por cliente, y el nombre real
+de la tienda (`tradeName`) en el topbar y en `users-list` — `sign-in`
+y `GET /api/v1/users` ya lo mandan, confirmado por backend (detalle en
+pendiente #9 de `state/pendientes.md`). Sigue pendiente de backend el
+hard-delete de usuarios (`DELETE /api/v1/users/{id}`, pendiente #6).
 
 Detalle por contexto en `state/estado-frontend-<bc>.md`; backlog y nuevos
 pendientes en `state/pendientes.md`.

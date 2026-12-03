@@ -51,29 +51,34 @@ pasa por los 5 agentes en orden y deja tu resumen en
 > conectados de punta a punta (verificado); no requirieron cambios.
 
 9. **Topbar de `STORE_ADMIN` mostraba `Tienda #{{id}}` en vez del nombre**
-   — **resuelto solo en frontend; sigue pendiente de backend.**
+   — resuelto de punta a punta (backend + frontend). Hubo idas y
+   vueltas de diagnóstico antes de confirmarlo, se deja la traza:
    - Un commit anterior (`feat(iam): expone el nombre de tienda en
-     sign-in y /users/me`) asumió que backend ya mandaba
-     `stores: [{ id, tradeName }]` en vez de `storeIds: number[]` y
-     migró `AuthenticatedUser`, `User`, `auth.store.ts` y los
-     assemblers de `iam` al nuevo shape sin verificarlo. **Backend
-     confirmó que no cambiaron el dataset**: `sign-in` y `GET
-     /api/v1/users` siguen mandando solo `storeIds`. Resultado: el
-     topbar y `users-list` quedaron sin pintar tiendas y el botón
-     "Asignar" parecía no hacer nada (rama
-     `feature/iam-visibilidad-tiendas`, commits `fix(iam)` / `fix(shared)`,
-     mergeada a `develop`).
-   - Fix de frontend (no resuelve el fondo, solo evita la pantalla en
-     blanco): `authentication-api.ts` y `user-assembler.ts` arman
-     `UserStoreRef[]` de respaldo a partir de `storeIds` cuando
-     `stores` no viene; `users-list.storeName()` y
-     `app-shell.storeLabel()` muestran `Tienda #{id}` cuando falta
-     `tradeName`.
-   - **Pendiente real de backend** (ver nota en
-     `state/estado-frontend-iam.md`): que `sign-in`/`GET /users`
-     manden `tradeName`, o que `GET /api/v1/stores/{id}` sea accesible
-     para `STORE_ADMIN` sobre su propia tienda. Mientras tanto se
-     muestra el id, no el nombre comercial real.
+     sign-in y /users/me`) migró `AuthenticatedUser`, `User`,
+     `auth.store.ts` y los assemblers de `iam` para leer
+     `stores: [{ id, tradeName }]` en vez de `storeIds: number[]`,
+     asumiendo (sin verificarlo con un request real) que backend ya
+     mandaba ese shape.
+   - Primer diagnóstico (erróneo): se reportó topbar y `users-list` sin
+     tiendas; se le preguntó al equipo de backend "¿cambiaron el
+     dataset?" y la respuesta fue "no" — lo que en ese momento se
+     interpretó como "`storeIds` sigue siendo la única forma". Se
+     agregó un fallback defensivo (`fix(iam)` / `fix(shared)`, rama
+     `feature/iam-visibilidad-tiendas`) que arma `UserStoreRef[]` a
+     partir de `storeIds` cuando `stores` no viene, y muestra
+     `Tienda #{id}` si falta `tradeName`.
+   - Diagnóstico real (backend, con request directo a `/sign-in`):
+     el endpoint **sí** manda `stores: [{ id, tradeName }]` con el
+     nombre real (p. ej. `{"id":11,"tradeName":"Bodega Don Mario"}`);
+     el "no cambiamos el dataset" se refería a otra cosa. El síntoma
+     que se venía viendo no era el shape en sí sino que el frontend
+     seguía sin desplegar el fix en producción (vivía en
+     `release/v1.1.0`, sin mergear a `master`).
+   - Con el fallback ya en el código (tolera ambos shapes) y backend
+     confirmando que manda `tradeName` real, el topbar y `users-list`
+     muestran el nombre comercial verdadero; `Tienda #{id}` queda solo
+     como defensivo para una respuesta que por algún motivo no lo
+     traiga, no como el camino esperado.
 
 ## Completado
 
