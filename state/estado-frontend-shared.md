@@ -42,10 +42,10 @@ Shared no define store: es kernel, no estado de negocio.
   #1 resuelto:** cuando el `STORE_ADMIN` tiene 2+ tiendas vinculadas,
   muestra un `mat-select` en el topbar para cambiar la tienda activa
   (llama a `AuthStore.setActiveStore()`); con exactamente 1 tienda
-  muestra su nombre como label fijo (pendiente #9). `storeLabel(s)`
-  centraliza el fallback a `Tienda #{id}` cuando `tradeName` viene
-  vacío — ver nota de deuda con backend en
-  `estado-frontend-iam.md`.
+  muestra su nombre como label fijo — hoy con el nombre comercial real
+  (pendiente #9 cerrado de punta a punta). `storeLabel(s)` solo entra
+  como defensivo a `Tienda #{id}` si una respuesta puntual no trae
+  `tradeName` — ver detalle en `estado-frontend-iam.md`.
 - `presentation/services/notification.service.ts` — wrapper sobre
   `MatSnackBar` para mensajes de éxito/error uniformes.
 

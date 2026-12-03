@@ -99,13 +99,12 @@ en el backend (parte de pendiente #6).
 
 - Shared importa `AUTH_TOKEN_KEY` y `AuthStore` de iam (dependencia
   conocida, ver `estado-frontend-shared.md`).
-- **Deuda real con backend (confirmada, no es bug de frontend):**
-  `POST /authentication/sign-in` y `GET /api/v1/users` siguen
-  devolviendo solo `storeIds: number[]`, no `stores: [{id, tradeName}]`
-  como asumieron los commits de pendiente #6 y #9. El frontend ya
-  tolera ambos shapes (ver `authentication-api.ts` y
-  `user-assembler.ts`), pero sin `tradeName` real del backend el
-  topbar y `users-list` muestran `Tienda #{id}` en vez del nombre.
-  Falta que backend: (a) agregue `tradeName` a esas dos respuestas, o
-  (b) habilite `GET /api/v1/stores/{id}` para `STORE_ADMIN` sobre su
-  propia tienda.
+- **Cerrado (antes decía lo contrario, corregido):** `POST
+  /authentication/sign-in` y `GET /api/v1/users` **sí** devuelven
+  `stores: [{ id, tradeName }]` con el nombre real (confirmado por
+  backend con un request directo). El frontend además tolera
+  `storeIds: number[]` como respaldo (ver `authentication-api.ts` y
+  `user-assembler.ts`) por si algún endpoint todavía no migró, pero el
+  camino esperado — y el que corre hoy — es `stores` con `tradeName`
+  real; `Tienda #{id}` solo debería verse si una respuesta puntual no
+  lo trae.
