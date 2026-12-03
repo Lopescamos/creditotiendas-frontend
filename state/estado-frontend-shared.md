@@ -41,7 +41,11 @@ Shared no define store: es kernel, no estado de negocio.
   Monta el `<router-outlet>` de las rutas hijas de `/app`. **Pendiente
   #1 resuelto:** cuando el `STORE_ADMIN` tiene 2+ tiendas vinculadas,
   muestra un `mat-select` en el topbar para cambiar la tienda activa
-  (llama a `AuthStore.setActiveStore()`).
+  (llama a `AuthStore.setActiveStore()`); con exactamente 1 tienda
+  muestra su nombre como label fijo (pendiente #9). `storeLabel(s)`
+  centraliza el fallback a `Tienda #{id}` cuando `tradeName` viene
+  vacío — ver nota de deuda con backend en
+  `estado-frontend-iam.md`.
 - `presentation/services/notification.service.ts` — wrapper sobre
   `MatSnackBar` para mensajes de éxito/error uniformes.
 

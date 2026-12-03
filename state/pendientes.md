@@ -51,20 +51,29 @@ pasa por los 5 agentes en orden y deja tu resumen en
 > conectados de punta a punta (verificado); no requirieron cambios.
 
 9. **Topbar de `STORE_ADMIN` mostraba `Tienda #{{id}}` en vez del nombre**
-   — resuelto, de punta a punta (backend + frontend).
-   - Backend: `sign-in` y `GET /users/*` devuelven
-     `stores: [{ id, tradeName }]` en vez de `storeIds: number[]`
-     (breaking change, commit `feat(iam): expone el nombre de tienda
-     en sign-in y /users/me`, mergeado a `develop`).
-   - Frontend: `AuthenticatedUser`, `User`, `auth.store.ts` y los
-     endpoints/assemblers de `iam` migrados al nuevo shape (nuevo tipo
-     `UserStoreRef` en `iam/domain/model/user-store-ref.ts`). El
-     topbar (`app-shell`) pinta el nombre de la tienda activa; si el
-     `STORE_ADMIN` tiene una sola tienda, se muestra su nombre en vez
-     de ocultar el selector. En toda la interfaz (topbar, `users-list`)
-     se decidió mostrar **solo el nombre, sin el id entre paréntesis**
-     — el id numérico solo viaja en el `value` del select y en los
-     bodies de `assignStore`/`unassignStore`, nunca visible en pantalla.
+   — **resuelto solo en frontend; sigue pendiente de backend.**
+   - Un commit anterior (`feat(iam): expone el nombre de tienda en
+     sign-in y /users/me`) asumió que backend ya mandaba
+     `stores: [{ id, tradeName }]` en vez de `storeIds: number[]` y
+     migró `AuthenticatedUser`, `User`, `auth.store.ts` y los
+     assemblers de `iam` al nuevo shape sin verificarlo. **Backend
+     confirmó que no cambiaron el dataset**: `sign-in` y `GET
+     /api/v1/users` siguen mandando solo `storeIds`. Resultado: el
+     topbar y `users-list` quedaron sin pintar tiendas y el botón
+     "Asignar" parecía no hacer nada (rama
+     `feature/iam-visibilidad-tiendas`, commits `fix(iam)` / `fix(shared)`,
+     mergeada a `develop`).
+   - Fix de frontend (no resuelve el fondo, solo evita la pantalla en
+     blanco): `authentication-api.ts` y `user-assembler.ts` arman
+     `UserStoreRef[]` de respaldo a partir de `storeIds` cuando
+     `stores` no viene; `users-list.storeName()` y
+     `app-shell.storeLabel()` muestran `Tienda #{id}` cuando falta
+     `tradeName`.
+   - **Pendiente real de backend** (ver nota en
+     `state/estado-frontend-iam.md`): que `sign-in`/`GET /users`
+     manden `tradeName`, o que `GET /api/v1/stores/{id}` sea accesible
+     para `STORE_ADMIN` sobre su propia tienda. Mientras tanto se
+     muestra el id, no el nombre comercial real.
 
 ## Completado
 
