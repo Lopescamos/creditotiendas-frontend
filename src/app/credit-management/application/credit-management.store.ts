@@ -54,6 +54,12 @@ export class CreditManagementStore {
       error: (e: Error) => this.errorSignal.set(e.message),
     });
   }
+  toggleProfileStatus(id: number, active: boolean) {
+    this.profilesEp.updateStatus(id, active).subscribe({
+      next: (x) => this.profilesSignal.update((xs) => xs.map((y) => y.id === x.id ? x : y)),
+      error: (e: Error) => this.errorSignal.set(e.message),
+    });
+  }
 
   loadSalesByProfile(creditProfileId: number) {
     this.loadingSignal.set(true);
