@@ -7,5 +7,6 @@ export interface UserResource extends BaseResource {
   role?: string;
   active?: boolean;
   stores?: UserStoreRef[];
+  storeIds?: number[];
 }
 export interface UsersResponse extends BaseResponse { users?: UserResource[]; }

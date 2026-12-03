@@ -46,7 +46,7 @@
               @if (!isStoreAdmin(u.role)) {
                 <div style="display:flex; flex-wrap:wrap; gap:.35rem;">
                   @for (s of u.stores; track s.id) {
-                    <span class="ct-badge ct-badge--neutral">{{ s.tradeName }}</span>
+                    <span class="ct-badge ct-badge--neutral">{{ storeName(s) }}</span>
                   }
                   @if (u.stores.length === 0) { <span class="ct-page-subtitle">Sin tiendas</span> }
                 </div>
@@ -55,7 +55,7 @@
                 <div style="display:flex; flex-wrap:wrap; gap:.35rem; margin-bottom:.35rem;">
                   @for (s of u.stores; track s.id) {
                     <span class="ct-badge ct-badge--neutral" style="display:inline-flex; align-items:center; gap:.25rem;">
-                      {{ s.tradeName }}
+                      {{ storeName(s) }}
                       <button mat-icon-button style="width:20px; height:20px; line-height:20px;"
                               (click)="unassignStore(u.id, s.id)" title="Quitar tienda">
                         <mat-icon fontSet="material-symbols-outlined" style="font-size:16px;">close</mat-icon>

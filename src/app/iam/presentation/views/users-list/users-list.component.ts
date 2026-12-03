@@ -45,6 +45,11 @@ export class UsersListComponent implements OnInit {
   isStoreAdmin(role: string): boolean { return role === UserRole.StoreAdmin; }
   roleLabel(k: string) { return this.roleLabels[k] ?? k; }
 
+  /** El backend de /users todavia no siempre manda tradeName; si falta, se resuelve contra StoreManagementStore. */
+  storeName(s: UserStoreRef): string {
+    return s.tradeName || this.storeMgmt.stores().find((x) => x.id === s.id)?.nombreComercial || `Tienda #${s.id}`;
+  }
+
   assignableStores(assigned: UserStoreRef[]) {
     const assignedIds = assigned.map((s) => s.id);
     return this.storeMgmt.stores().filter((s) => !assignedIds.includes(s.id));
