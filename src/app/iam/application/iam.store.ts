@@ -66,6 +66,20 @@ export class IamStore {
       error: (e: Error) => this.errorSignal.set(e.message),
     });
   }
+  unassignStore(userId: number, storeId: number) {
+    this.usersEp.unassignStore(userId, storeId).subscribe({
+      next: () => this.usersSignal.update((xs) => xs.map((x) =>
+        x.id === userId ? new User(x.id, x.email, x.firstName, x.lastName, x.role, x.active,
+          x.stores.filter((s) => s.id !== storeId)) : x)),
+      error: (e: Error) => this.errorSignal.set(e.message),
+    });
+  }
+  updateName(id: number, firstName: string, lastName: string) {
+    this.usersEp.updateName(id, firstName, lastName).subscribe({
+      next: (u) => this.usersSignal.update((xs) => xs.map((x) => x.id === u.id ? u : x)),
+      error: (e: Error) => this.errorSignal.set(e.message),
+    });
+  }
 
   /** Limpia la lista de usuarios de la sesion anterior para que no se filtre entre usuarios. */
   reset() {

@@ -8,6 +8,8 @@ import { AuthenticatedUser } from '../domain/model/authenticated-user.entity';
 import { ACTIVE_STORE_KEY, AUTH_TOKEN_KEY, AUTH_USER_KEY } from '../infrastructure/auth-storage';
 import { UserRole } from '../../shared/domain/model/user-role.enum';
 
+const storesOf = (...ids: number[]) => ids.map((id) => ({ id, tradeName: `Tienda ${id}` }));
+
 describe('AuthStore', () => {
   let apiMock: { signIn: ReturnType<typeof vi.fn> };
   let routerMock: { navigate: ReturnType<typeof vi.fn> };
@@ -33,7 +35,7 @@ describe('AuthStore', () => {
   });
 
   it('hidrata el usuario desde localStorage al construirse', () => {
-    const saved = { id: 1, email: 'a@b.c', fullName: 'A B', role: UserRole.StoreAdmin, token: 'tk', storeIds: [7] };
+    const saved = { id: 1, email: 'a@b.c', fullName: 'A B', role: UserRole.StoreAdmin, token: 'tk', stores: storesOf(7) };
     localStorage.setItem(AUTH_USER_KEY, JSON.stringify(saved));
     const store = TestBed.inject(AuthStore);
     expect(store.isAuthenticated()).toBe(true);
@@ -70,7 +72,7 @@ describe('AuthStore', () => {
   });
 
   it('signOut limpia storage, resetea usuario y redirige a /login', () => {
-    const user = new AuthenticatedUser(1, 'a@b.c', 'A B', UserRole.StoreAdmin, 'tk', [5]);
+    const user = new AuthenticatedUser(1, 'a@b.c', 'A B', UserRole.StoreAdmin, 'tk', storesOf(5));
     apiMock.signIn.mockReturnValue(of(user));
     const store = TestBed.inject(AuthStore);
     store.signIn('a@b.c', 'pw');
@@ -85,7 +87,7 @@ describe('AuthStore', () => {
 
   describe('Pendiente #1 — selector multi-tienda', () => {
     it('despues de signIn, activeStoreId() es el primer storeId del usuario', () => {
-      const user = new AuthenticatedUser(1, 'a@b.c', 'A', UserRole.StoreAdmin, 'tk', [5, 9, 17]);
+      const user = new AuthenticatedUser(1, 'a@b.c', 'A', UserRole.StoreAdmin, 'tk', storesOf(5, 9, 17));
       apiMock.signIn.mockReturnValue(of(user));
       const store = TestBed.inject(AuthStore);
       store.signIn('a@b.c', 'pw');
@@ -94,7 +96,7 @@ describe('AuthStore', () => {
     });
 
     it('hasMultipleStores() es true con 2+ y false con 1 o ninguno', () => {
-      const multi = new AuthenticatedUser(1, 'a@b.c', 'A', UserRole.StoreAdmin, 'tk', [5, 9]);
+      const multi = new AuthenticatedUser(1, 'a@b.c', 'A', UserRole.StoreAdmin, 'tk', storesOf(5, 9));
       apiMock.signIn.mockReturnValue(of(multi));
       const store = TestBed.inject(AuthStore);
       store.signIn('a@b.c', 'pw');
@@ -102,7 +104,7 @@ describe('AuthStore', () => {
     });
 
     it('setActiveStore() cambia la tienda activa y la persiste', () => {
-      const user = new AuthenticatedUser(1, 'a@b.c', 'A', UserRole.StoreAdmin, 'tk', [5, 9]);
+      const user = new AuthenticatedUser(1, 'a@b.c', 'A', UserRole.StoreAdmin, 'tk', storesOf(5, 9));
       apiMock.signIn.mockReturnValue(of(user));
       const store = TestBed.inject(AuthStore);
       store.signIn('a@b.c', 'pw');
@@ -114,7 +116,7 @@ describe('AuthStore', () => {
     });
 
     it('setActiveStore() ignora un storeId que no este vinculado al usuario', () => {
-      const user = new AuthenticatedUser(1, 'a@b.c', 'A', UserRole.StoreAdmin, 'tk', [5, 9]);
+      const user = new AuthenticatedUser(1, 'a@b.c', 'A', UserRole.StoreAdmin, 'tk', storesOf(5, 9));
       apiMock.signIn.mockReturnValue(of(user));
       const store = TestBed.inject(AuthStore);
       store.signIn('a@b.c', 'pw');
@@ -125,7 +127,7 @@ describe('AuthStore', () => {
     });
 
     it('rehidrata la tienda activa guardada si sigue siendo valida', () => {
-      const saved = { id: 1, email: 'a@b.c', fullName: 'A', role: UserRole.StoreAdmin, token: 'tk', storeIds: [5, 9] };
+      const saved = { id: 1, email: 'a@b.c', fullName: 'A', role: UserRole.StoreAdmin, token: 'tk', stores: storesOf(5, 9) };
       localStorage.setItem(AUTH_USER_KEY, JSON.stringify(saved));
       localStorage.setItem(ACTIVE_STORE_KEY, '9');
 
@@ -134,7 +136,7 @@ describe('AuthStore', () => {
     });
 
     it('si la tienda activa guardada ya no esta entre las vinculadas, cae a la primera', () => {
-      const saved = { id: 1, email: 'a@b.c', fullName: 'A', role: UserRole.StoreAdmin, token: 'tk', storeIds: [5, 9] };
+      const saved = { id: 1, email: 'a@b.c', fullName: 'A', role: UserRole.StoreAdmin, token: 'tk', stores: storesOf(5, 9) };
       localStorage.setItem(AUTH_USER_KEY, JSON.stringify(saved));
       localStorage.setItem(ACTIVE_STORE_KEY, '42');  // ya no vinculada
 

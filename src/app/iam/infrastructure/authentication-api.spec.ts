@@ -30,13 +30,13 @@ describe('AuthenticationApi.signIn - fallback de fullName (fix ??/||)', () => {
   it('mapea fullName del backend al AuthenticatedUser', async () => {
     const { api } = provideHttp({
       id: 1, email: 'a@b.c', fullName: 'Juana Perez',
-      role: UserRole.StoreAdmin, token: 'tk', storeIds: [5],
+      role: UserRole.StoreAdmin, token: 'tk', stores: [{ id: 5, tradeName: 'Bodega Don Mario' }],
     });
 
     const u = await lastValueFrom(api.signIn('a@b.c', 'pw'));
     expect(u.fullName).toBe('Juana Perez');
     expect(u.role).toBe(UserRole.StoreAdmin);
-    expect(u.storeIds).toEqual([5]);
+    expect(u.stores).toEqual([{ id: 5, tradeName: 'Bodega Don Mario' }]);
   });
 
   it('sin fullName, concatena firstName + lastName', async () => {
@@ -57,13 +57,13 @@ describe('AuthenticationApi.signIn - fallback de fullName (fix ??/||)', () => {
     expect(u.fullName).toBe('ana@b.c');
   });
 
-  it('cuando storeIds no viene, usa []', async () => {
+  it('cuando stores no viene, usa []', async () => {
     const { api } = provideHttp({
       id: 1, email: 'a@b.c', fullName: 'X',
       role: UserRole.SystemAdmin, token: 'tk',
     });
     const u = await lastValueFrom(api.signIn('a@b.c', 'pw'));
-    expect(u.storeIds).toEqual([]);
+    expect(u.stores).toEqual([]);
   });
 
   it('en error 401, propaga como Error', async () => {

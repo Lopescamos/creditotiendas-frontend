@@ -26,6 +26,10 @@ export class UsersApiEndpoint extends BaseApiEndpoint<User, UserResource, UsersR
     return this.http.patch<UserResource>(`${this.endpointUrl}/${id}/status`, { active })
       .pipe(map((r) => this.assembler.toEntityFromResource(r)));
   }
+  updateName(id: number, firstName: string, lastName: string): Observable<User> {
+    return this.http.put<UserResource>(`${this.endpointUrl}/${id}`, { firstName, lastName })
+      .pipe(map((r) => this.assembler.toEntityFromResource(r)));
+  }
   assignStore(userId: number, storeId: number): Observable<User> {
     return this.http.post<UserResource>(`${this.endpointUrl}/${userId}/stores`, { storeId })
       .pipe(map((r) => this.assembler.toEntityFromResource(r)));

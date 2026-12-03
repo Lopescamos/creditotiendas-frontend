@@ -12,6 +12,64 @@ pasa por los 5 agentes en orden y deja tu resumen en
 > sección `## Completado` para no perder trazabilidad. Si surgen
 > nuevos pendientes, van arriba de esta nota.
 
+6. **Gestión completa de usuario existente (`iam`)** — resuelto en
+   parte, queda un ítem real pendiente de backend.
+   - ✅ **Editar nombre/apellido** — `PUT /api/v1/users/{id}`.
+     `UsersApiEndpoint.updateName()` +
+     `IamStore.updateName()` + edición inline en `users-list`.
+   - ✅ **Asignar/quitar tienda a un admin ya creado** —
+     `POST/DELETE /api/v1/users/{id}/stores`. `IamStore.unassignStore()`
+     agregado (ya existía `assignStore`); `users-list` ahora tiene
+     selector "Agregar tienda" y chip con botón "quitar" por tienda
+     asignada.
+   - ✅ **Ver a qué tienda(s) pertenece un admin** — `users-list`
+     resuelve `storeIds` contra `StoreManagementStore` y muestra
+     `nombreComercial` en vez del id crudo.
+   - **Eliminar usuario (hard-delete)** — `DELETE /api/v1/users/{id}`
+     **no existe todavía en el backend** (confirmado). Sigue pendiente
+     de punta a punta: backend primero, luego frontend
+     (`UsersApiEndpoint.delete()`, método en `IamStore`, botón de
+     eliminar en `users-list` con confirmación).
+
+7. **Credit profiles — faltaba el toggle activar/desactivar** —
+   resuelto. `credit-management.store.ts` ya tenía el endpoint
+   `updateStatus` sin usar; se agregó `toggleProfileStatus()` y el
+   `mat-slide-toggle` en `credit-profiles-list` (antes el estado solo
+   se mostraba como badge de solo lectura).
+
+8. **Pantalla "Pagos" no mostraba el historial real** — resuelto.
+   `BillingStore` nunca llamaba a `GET /credit-profiles/{id}/payments`
+   (la ruta `/app/store/payments` solo mostraba cuotas por vencer/
+   vencidas vía `loadDueByStore`, nunca pagos ya registrados). Se
+   agregó `BillingStore.loadPayments()` y una vista nueva
+   `payment-history` en `/app/store/credit-profiles/:id/payments`,
+   enlazada desde `credit-profiles-list`.
+
+> `stores` y `products` ya tenían editar + activar/desactivar
+> conectados de punta a punta (verificado); no requirieron cambios.
+
+9. **Topbar de `STORE_ADMIN` muestra `Tienda #{{id}}` en vez del nombre**
+   — bloqueado en backend, confirmado con el usuario del proyecto
+   (eligió "pedir que el backend agregue el nombre" en vez de asumir
+   que `GET /stores/{id}` ya es accesible para `STORE_ADMIN`).
+   - El problema: `sign-in` y `GET /users/me` solo devuelven
+     `storeIds: number[]`. El único endpoint que trae
+     `nombreComercial` (`GET /api/v1/stores` / `GET /api/v1/stores/{id}`)
+     está documentado en `docs/contrato-api.md` como rol
+     `SYSTEM_ADMIN` — un `STORE_ADMIN` no tiene forma de resolver el
+     nombre de su propia tienda hoy.
+   - **Backend (primero):** agregar el nombre de la(s) tienda(s) al
+     response de `sign-in` y `GET /users/me` — p. ej.
+     `stores: [{ id, nombreComercial }]` en vez de (o junto a)
+     `storeIds: number[]`.
+   - **Frontend (después):** una vez el backend lo exponga,
+     `AuthenticatedUser`/`auth.store.ts` guardan también el nombre, y
+     `app-shell.component.html` deja de mostrar `Tienda #{{sid}}` para
+     mostrar el nombre (con el id entre paréntesis). El selector debe
+     verse también cuando el `STORE_ADMIN` tiene una sola tienda
+     (hoy `showStoreSelector()` lo oculta si `hasMultipleStores()` es
+     falso, así que con una sola tienda no se muestra nada).
+
 ## Completado
 
 Los 6 bounded contexts (`shared`, `iam`, `store-management`,
